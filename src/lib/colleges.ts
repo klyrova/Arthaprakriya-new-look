@@ -8,6 +8,10 @@ import galleryCampusBuildingImg from "@/assets/images/gallery_campus_building_17
 import galleryCollegeLibraryImg from "@/assets/images/gallery_college_library_1797509439675.jpg";
 import galleryComputerLabImg from "@/assets/images/gallery_computer_lab_1797509439022.jpg";
 import galleryCulturalEventImg from "@/assets/images/gallery_cultural_event_1797509439247.jpg";
+import questionSaad73 from "@/assets/question-35487173.jpg";
+import questionSaad74 from "@/assets/question-35487174.jpg";
+import questionGeorge from "@/assets/question-george-pak-7972324.jpg";
+import questionNowrin from "@/assets/question-nowrin-sanjana-37071199.jpg";
 
 export type QuizQuestion = {
   title: string;
@@ -92,21 +96,21 @@ export const questions: QuizQuestion[] = [
     description: "Choose the stream that aligns with your career aspirations.",
     aside: "Discover your stream. Build your future.",
     options: ["Engineering & Technology", "Medical & Health Sciences", "Business & Management"],
-    images: [campusTechImg, campusMedicalImg],
+    images: [questionSaad73, questionGeorge],
   },
   {
     title: "Which course are you interested in?",
     description: "Select your specific course of interest.",
     aside: "Specialized courses for targeted careers.",
     options: [], // Dynamically populated based on Q1
-    images: [campusBusinessImg, campusDesignImg],
+    images: [questionSaad74, questionNowrin],
   },
   {
     title: "Where would you prefer to study? (Location)",
     description: "Choose your preferred region or study destination.",
     aside: "The right opportunity, in the right location.",
     options: ["Bengaluru", "Hyderabad", "Andhra Pradesh"],
-    images: [campusLawImg, campusAsset.url],
+    images: [questionGeorge, questionNowrin],
   },
   {
     title: "What is your current academic qualification?",
@@ -124,7 +128,7 @@ export const questions: QuizQuestion[] = [
       "Master's Degree",
       "Other",
     ],
-    images: [campusTechImg, campusLawImg],
+    images: [questionSaad73, questionSaad74],
   },
   {
     title: "What matters most when choosing your college? (Select up to 3)",
@@ -144,7 +148,7 @@ export const questions: QuizQuestion[] = [
       "International exposure & exchange programs",
       "Startup & entrepreneurship support",
     ],
-    images: [campusDesignImg, campusBusinessImg],
+    images: [questionGeorge, questionNowrin],
     multi: true,
   },
 ];
@@ -238,7 +242,7 @@ export const colleges: CollegeProfile[] = [
     name: "Kaveri Institute of Health Sciences",
     city: "Chennai",
     location: "Chennai, Tamil Nadu",
-    discipline: "Medicine & Healthcare",
+    discipline: "Medical & Health Sciences",
     course: "B.Sc. Allied Health & Clinical Research",
     fee: "₹3.2L / year",
     annualFeeLakhs: 3.2,
