@@ -50,67 +50,99 @@ export type MatchedCollege = CollegeProfile & {
   tag: string;
 };
 
+export const courseOptionsByStream: Record<string, string[]> = {
+  "Engineering & Technology": [
+    "B.E. / B.Tech – Computer Science & Engineering",
+    "B.E. / B.Tech – AI, Data Science & Machine Learning",
+    "B.E. / B.Tech – Electronics & Communication",
+    "B.E. / B.Tech – Mechanical Engineering",
+    "B.E. / B.Tech – Civil Engineering",
+    "B.E. / B.Tech – Electrical & Electronics",
+    "B.Arch (Architecture)",
+    "M.Tech / M.E.",
+    "Diploma in Engineering",
+    "Other",
+  ],
+  "Medical & Health Sciences": [
+    "MBBS",
+    "BDS (Dental)",
+    "BAMS / BHMS (Ayurveda / Homeopathy)",
+    "B.Sc Nursing",
+    "B.Pharm / Pharm.D",
+    "BPT (Physiotherapy)",
+    "B.Sc Allied Health (Radiology, Lab Technology, etc.)",
+    "MD / MS / MDS (Postgraduate)",
+    "Other",
+  ],
+  "Business & Management": [
+    "BBA",
+    "BBA (Digital Marketing / Business Analytics)",
+    "B.Com (General / Honours)",
+    "BMS / Integrated BBA-MBA",
+    "MBA / PGDM",
+    "Hotel Management / Hospitality",
+    "Executive MBA",
+    "Other",
+  ],
+};
+
 export const questions: QuizQuestion[] = [
   {
-    title: "What would you like to study?",
-    description: "Choose the education path that interests you.",
-    aside: "Discover your interests. Build your future.",
-    options: [
-      "Engineering & Technology",
-      "Business & Management",
-      "Medicine & Healthcare",
-      "Design & Creative Arts",
-      "Law & Public Policy",
-      "Arts & Humanities",
-    ],
-    images: [campusTechImg, campusDesignImg],
+    title: "What would you like to study? (Stream)",
+    description: "Choose the stream that aligns with your career aspirations.",
+    aside: "Discover your stream. Build your future.",
+    options: ["Engineering & Technology", "Medical & Health Sciences", "Business & Management"],
+    images: [campusTechImg, campusMedicalImg],
   },
   {
-    title: "Where would you prefer to study?",
-    description: "Choose your preferred study destination.",
+    title: "Which course are you interested in?",
+    description: "Select your specific course of interest.",
+    aside: "Specialized courses for targeted careers.",
+    options: [], // Dynamically populated based on Q1
+    images: [campusBusinessImg, campusDesignImg],
+  },
+  {
+    title: "Where would you prefer to study? (Location)",
+    description: "Choose your preferred region or study destination.",
     aside: "The right opportunity, in the right location.",
-    options: ["Bengaluru", "Mumbai", "Delhi NCR", "Pune", "Chennai", "Open to anywhere"],
-    images: [campusBusinessImg, campusLawImg],
-  },
-  {
-    title: "What is your approximate annual college budget?",
-    description: "Choose a budget that suits your financial plans.",
-    aside: "Quality education within your budget.",
-    options: [
-      "Under ₹2 lakh",
-      "₹2–5 lakh",
-      "₹5–10 lakh",
-      "₹10–20 lakh",
-      "₹20 lakh+",
-      "I’m still exploring",
-    ],
-    images: [campusAsset.url, campusMedicalImg],
+    options: ["Bengaluru", "Hyderabad", "Andhra Pradesh"],
+    images: [campusLawImg, campusAsset.url],
   },
   {
     title: "What is your current academic qualification?",
     description: "Help us understand your education background.",
     aside: "Every academic journey has a starting point.",
     options: [
-      "Class 12 / Higher Secondary",
-      "Currently in Class 12",
-      "Undergraduate degree",
+      "10th Pass (SSLC / Class 10)",
+      "12th / PUC – Science (PCM)",
+      "12th / PUC – Science (PCB)",
+      "12th / PUC – Science (PCMB)",
+      "12th / PUC – Commerce",
+      "12th / PUC – Arts / Humanities",
       "Diploma",
-      "Postgraduate degree",
-      "Other qualification",
+      "Bachelor's Degree (pursuing / completed)",
+      "Master's Degree",
+      "Other",
     ],
-    images: [campusLawImg, campusTechImg],
+    images: [campusTechImg, campusLawImg],
   },
   {
-    title: "What matters most when choosing your college?",
-    description: "Select the factors that matter most to you.",
+    title: "What matters most when choosing your college? (Select up to 3)",
+    description: "Select up to 3 factors that matter most to you.",
     aside: "Choose what matters most for your future.",
     options: [
-      "Academic reputation",
-      "Affordable fees",
-      "Career opportunities",
-      "Campus life",
-      "Location & commute",
-      "Scholarships & aid",
+      "Academic reputation & rankings (NIRF, NAAC, NBA accreditation)",
+      "Placement record & average salary package",
+      "Affordable fees / scholarships available",
+      "Campus infrastructure & labs",
+      "Faculty quality & research opportunities",
+      "Internship & industry exposure",
+      "Hospital attachment & clinical training (Medical)",
+      "Hostel & campus facilities",
+      "Location & safety",
+      "Admission chances based on my score / rank",
+      "International exposure & exchange programs",
+      "Startup & entrepreneurship support",
     ],
     images: [campusDesignImg, campusBusinessImg],
     multi: true,
@@ -275,9 +307,9 @@ export function getPersonalizedMatches(
   answers: Record<number, string | string[]>,
   preferredSubject: string,
 ): MatchedCollege[] {
-  const studyField = typeof answers[0] === "string" ? answers[0] : undefined;
-  const city = typeof answers[1] === "string" ? answers[1] : undefined;
-  const budget = typeof answers[2] === "string" ? answers[2] : undefined;
+  const stream = typeof answers[0] === "string" ? answers[0] : undefined;
+  const course = typeof answers[1] === "string" ? answers[1] : undefined;
+  const locationPref = typeof answers[2] === "string" ? answers[2] : undefined;
   const priorities = Array.isArray(answers[4]) ? answers[4] : [];
   const subjectNeedle = preferredSubject.trim().toLowerCase();
 
@@ -285,33 +317,34 @@ export function getPersonalizedMatches(
     let score = college.baseScore;
     let reason = college.defaultTag;
 
-    if (studyField && college.discipline === studyField) {
-      score += 14;
-      reason = "Strong course fit";
-    }
-
-    if (city && city !== "Open to anywhere" && college.city === city) {
-      score += 6;
-      if (studyField && college.discipline === studyField) {
-        reason = "Course & city match";
-      } else {
-        reason = `Located in ${city}`;
-      }
+    if (stream && college.discipline === stream) {
+      score += 15;
+      reason = "Strong stream fit";
     }
 
     if (
-      budget &&
-      budget !== "I’m still exploring" &&
-      matchesBudget(college.annualFeeLakhs, budget)
+      course &&
+      college.course.toLowerCase().includes(course.toLowerCase().split("–")[0]?.trim() ?? "")
     ) {
-      score += 4;
-      if (reason === college.defaultTag) reason = "Within your budget";
+      score += 8;
+      reason = "Matches chosen course";
+    }
+
+    if (
+      locationPref &&
+      (college.city.toLowerCase().includes(locationPref.toLowerCase()) ||
+        college.location.toLowerCase().includes(locationPref.toLowerCase()))
+    ) {
+      score += 10;
+      reason = `Located in ${locationPref}`;
     }
 
     const matchedPriorities = priorities.filter((priority) =>
-      college.highlights.includes(priority),
+      college.highlights.some((h) =>
+        priority.toLowerCase().includes(h.toLowerCase().split(" ")[0] ?? ""),
+      ),
     );
-    score += Math.min(matchedPriorities.length * 2, 4);
+    score += Math.min(matchedPriorities.length * 2, 6);
     if (matchedPriorities.length > 0 && reason === college.defaultTag) {
       reason = matchedPriorities[0] ?? college.defaultTag;
     }

@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Compass,
   GraduationCap,
   Heart,
   Images,
@@ -29,8 +28,14 @@ import campusVideoPosterAsset from "@/assets/campus-students-walking-poster.webp
 import campusVideoAsset from "@/assets/campus-students-walking.mp4.asset.json";
 import campusAsset from "@/assets/college-campus.webp.asset.json";
 import { useAdvisorForm } from "@/components/advisor-form";
-import { BrandLockup } from "@/components/brand-lockup";
-import { colleges, getPersonalizedMatches, questions, type CollegeProfile } from "@/lib/colleges";
+import { BrandLockup, ButterflyLogo } from "@/components/brand-lockup";
+import {
+  colleges,
+  getPersonalizedMatches,
+  questions,
+  courseOptionsByStream,
+  type CollegeProfile,
+} from "@/lib/colleges";
 
 type Screen = "home" | "quiz" | "loading" | "results" | "directory" | "details";
 type ReturnScreen = "results" | "directory";
@@ -140,6 +145,11 @@ export function DiscoveryExperience() {
   const touchStartXRef = useRef<number | null>(null);
   const openAdvisorForm = useAdvisorForm();
 
+  const [locationCity, setLocationCity] = useState("");
+  const [openToRelocating, setOpenToRelocating] = useState("");
+  const [entranceExam, setEntranceExam] = useState("");
+  const [scoreRankRange, setScoreRankRange] = useState("");
+
   // Hydrate saved shortlist from localStorage after mount.
   useEffect(() => {
     try {
@@ -199,6 +209,25 @@ export function DiscoveryExperience() {
     if (screen !== "details") setGalleryIndex(null);
   }, [screen]);
 
+  // IntersectionObserver fallback for scroll reveal animations
+  useEffect(() => {
+    if (screen !== "home") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    const elements = document.querySelectorAll(".scroll-reveal");
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [screen]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen, step]);
@@ -211,9 +240,10 @@ export function DiscoveryExperience() {
         summary[question.title] = Array.isArray(answer) ? answer.join(", ") : answer;
       }
     });
-    if (preferredSubject.trim()) {
-      summary["Preferred course or subject"] = preferredSubject.trim();
-    }
+    if (locationCity.trim()) summary["Preferred City / State"] = locationCity.trim();
+    if (openToRelocating) summary["Open to relocating"] = openToRelocating;
+    if (entranceExam.trim()) summary["Entrance Exam Taken"] = entranceExam.trim();
+    if (scoreRankRange.trim()) summary["Score / Rank Range"] = scoreRankRange.trim();
     return summary;
   };
 
@@ -249,12 +279,18 @@ export function DiscoveryExperience() {
     const current = answers[step];
     if (questions[step]?.multi) {
       const values = Array.isArray(current) ? current : [];
-      setAnswers({
-        ...answers,
-        [step]: values.includes(option)
-          ? values.filter((item) => item !== option)
-          : [...values, option],
-      });
+      if (values.includes(option)) {
+        setAnswers({
+          ...answers,
+          [step]: values.filter((item) => item !== option),
+        });
+      } else {
+        if (values.length >= 3) return; // Max 3 selections
+        setAnswers({
+          ...answers,
+          [step]: [...values, option],
+        });
+      }
     } else {
       setAnswers({ ...answers, [step]: option });
     }
@@ -592,109 +628,177 @@ export function DiscoveryExperience() {
 
   if (screen === "home") {
     return (
-      <div className="page-shell">
+      <div className="page-shell bg-[#f6f6f1] min-h-screen flex flex-col">
         {renderStickyHeader()}
-        <main className="home-shell">
-          <section className="home-grid">
-            <div className="home-copy">
-              <p className="eyebrow">Thoughtful admission guidance</p>
-              <h1>
-                Find the college
-                <br />
-                that <em>shapes</em>
-                <br />
-                your future.
-              </h1>
-              <p className="home-lede">
-                Discover universities and programmes tailored to your academic interests, preferred
-                cities, and annual tuition budget.
-              </p>
-              <div className="hero-actions">
-                <button type="button" className="button-primary" onClick={() => startQuiz(false)}>
-                  Help me find my college <ArrowRight size={17} />
-                </button>
-                <button
-                  type="button"
-                  className="button-secondary"
-                  onClick={() => openDirectory(false)}
-                >
-                  Explore colleges <ArrowUpRight size={16} />
-                </button>
-              </div>
-              <button type="button" className="advisor-note" onClick={() => talkToAdvisor()}>
-                <span className="advisor-avatar" aria-hidden="true">
-                  <GraduationCap size={18} />
-                </span>
-                <span className="advisor-note-copy">
-                  <strong>Speak with an education counsellor</strong>
-                  <small>Clear, personal guidance from shortlist to first day on campus.</small>
-                </span>
-                <ArrowRight className="note-arrow" size={16} />
-              </button>
+        <main className="flex-1">
+          {/* Hero Section */}
+          <section className="relative max-w-[1200px] mx-auto px-5 md:px-12 py-12 md:py-20 overflow-hidden">
+            {/* Background line art of arched college corridors with soft copper sun */}
+            <div
+              className="animate-drift-bg absolute right-0 top-6 pointer-events-none opacity-20 overflow-hidden select-none"
+              aria-hidden="true"
+            >
+              <svg width="460" height="460" viewBox="0 0 400 400" fill="none">
+                <circle cx="320" cy="100" r="80" fill="#b9814a" opacity="0.4" />
+                <path
+                  d="M100 400 V220 A80 80 0 0 1 260 220 V400"
+                  stroke="#1f4a3a"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M160 400 V260 A40 40 0 0 1 200 260 V400"
+                  stroke="#1f4a3a"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M40 400 V160 A140 140 0 0 1 320 160 V400"
+                  stroke="#1f4a3a"
+                  strokeWidth="1.5"
+                />
+              </svg>
             </div>
 
-            <div className="hero-visual">
-              <img
-                src={campusAsset.url}
-                alt="Students walking through a contemporary university campus"
-                width={1280}
-                height={800}
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-              />
-              <div className="hero-shade" />
-              <div className="visual-caption">
-                <span>Your future, in focus</span>
-                <p>
-                  More than a college.
-                  <br />A place to become.
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center relative z-10">
+              {/* Left Copy */}
+              <div>
+                <p className="animate-hero-eyebrow text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-3">
+                  THOUGHTFUL ADMISSION GUIDANCE
+                </p>
+                <h1 className="animate-hero-headline text-4xl sm:text-5xl lg:text-[68px] font-sans font-bold tracking-tight text-[#14261e] leading-[1.08]">
+                  Find the college that{" "}
+                  <span className="font-serif italic font-normal text-[#1f4a3a] relative inline-block">
+                    shapes
+                    <span className="animate-copper-underline absolute left-0 -bottom-1 w-full h-[2px] bg-[#b9814a] block" />
+                  </span>{" "}
+                  your future.
+                </h1>
+                <p className="animate-hero-paragraph text-[#4b5a51] text-base md:text-lg mt-5 mb-8 max-w-lg leading-relaxed">
+                  Tell us what you want to study and your budget. We shortlist colleges that fit,
+                  then guide you to admission.
+                </p>
+                <div className="animate-hero-buttons flex flex-col sm:flex-row gap-4">
+                  <button
+                    type="button"
+                    className="hover-btn-lift bg-[#1f4a3a] text-white h-[56px] px-8 rounded-[10px] font-semibold text-base shadow-md hover:bg-[#163529] hover:shadow-lg flex items-center justify-center gap-2"
+                    onClick={() => startQuiz(false)}
+                  >
+                    <span>Help me find my college</span>
+                    <ArrowRight size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="hover-btn-lift bg-white border-2 border-[#1f4a3a]/40 text-[#14261e] h-[56px] px-8 rounded-[10px] font-semibold text-base shadow-sm hover:border-[#1f4a3a] hover:bg-[#f2f5f1] flex items-center justify-center gap-2"
+                    onClick={() => openDirectory(false)}
+                  >
+                    <span>Explore colleges</span>
+                    <ArrowUpRight size={18} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Photo & Floating Card */}
+              <div className="relative">
+                <div className="animate-hero-photo rounded-[24px] overflow-hidden border border-[#dfe2d9] shadow-sm aspect-[4/3] relative bg-[#c9e4de]">
+                  <img
+                    src={campusAsset.url}
+                    alt="Students walking through a contemporary university campus"
+                    width={1280}
+                    height={800}
+                    fetchPriority="high"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Floating quote card */}
+                  <div className="animate-floating-quote absolute -bottom-6 left-6 z-10 bg-white rounded-2xl p-5 shadow-xl border border-[#dfe2d9] max-w-[300px]">
+                    <p className="font-serif italic text-lg text-[#1f4a3a] leading-snug">
+                      More than a college. A place to become.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* How it works Section */}
+          <section
+            className="border-y border-[#dfe2d9] bg-white py-16 px-5 md:px-12"
+            aria-labelledby="how-it-works-title"
+          >
+            <div className="max-w-[1200px] mx-auto">
+              <p className="text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-2">
+                A SIMPLE WAY FORWARD
+              </p>
+              <h2
+                id="how-it-works-title"
+                className="text-3xl md:text-4xl font-serif text-[#14261e] mb-10"
+              >
+                How it works
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {(
+                  [
+                    [
+                      "01",
+                      "Share your goals",
+                      "Answer six quick questions about study area and budget.",
+                    ],
+                    [
+                      "02",
+                      "Review your matches",
+                      "See shortlisted colleges ranked around your preferences.",
+                    ],
+                    [
+                      "03",
+                      "Compare clearly",
+                      "Inspect tuition, programmes and campus highlights side by side.",
+                    ],
+                    [
+                      "04",
+                      "Get personal support",
+                      "Connect directly with an Arthaprakriya counsellor.",
+                    ],
+                  ] as const
+                ).map(([number, title, detail]) => (
+                  <article
+                    key={number}
+                    className="bg-[#f6f6f1] border border-[#dfe2d9] rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+                  >
+                    <div>
+                      <span className="font-mono text-[#b9814a] font-semibold text-sm block mb-3">
+                        {number}
+                      </span>
+                      <h3 className="text-lg font-semibold text-[#14261e] mb-2">{title}</h3>
+                      <p className="text-[#4b5a51] text-sm leading-relaxed">{detail}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Call-to-action band */}
+          <div className="max-w-[1200px] mx-auto px-5 md:px-12 my-16">
+            <div className="bg-[#1f4a3a] text-white rounded-[24px] p-8 md:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-sm">
+              <div className="max-w-xl">
+                <h3 className="text-2xl md:text-3xl font-serif mb-2">Not sure where to start?</h3>
+                <p className="text-white/80 text-sm md:text-base leading-relaxed">
+                  Speak with an education counsellor. Clear, personal guidance from shortlist to
+                  first day on campus.
                 </p>
               </div>
+              <button
+                type="button"
+                className="bg-white text-[#1f4a3a] h-[48px] px-7 rounded-[10px] font-semibold text-base shadow-md hover:bg-[#f6f6f1] transition-transform flex items-center justify-center gap-2 flex-shrink-0"
+                onClick={() => talkToAdvisor()}
+              >
+                <span>Talk to a counsellor</span>
+                <ArrowRight size={17} />
+              </button>
             </div>
-          </section>
+          </div>
 
-          <section className="how-row" aria-labelledby="how-it-works-title">
-            <div className="how-title">
-              <p className="eyebrow">A simple way forward</p>
-              <h2 id="how-it-works-title">How it works</h2>
-            </div>
-            <div className="how-steps">
-              {(
-                [
-                  [
-                    "01",
-                    "Share your goals",
-                    "Answer six quick questions about study area and budget.",
-                  ],
-                  [
-                    "02",
-                    "Review your matches",
-                    "See shortlisted colleges ranked around your preferences.",
-                  ],
-                  [
-                    "03",
-                    "Compare clearly",
-                    "Inspect tuition, programmes, and campus highlights side by side.",
-                  ],
-                  [
-                    "04",
-                    "Get personal support",
-                    "Connect directly with an Arthaprakriya counsellor.",
-                  ],
-                ] as const
-              ).map(([number, title, detail]) => (
-                <article key={number} className="how-step">
-                  <span className="how-step-num">{number}</span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{detail}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <footer className="home-footer">
+          {/* Footer */}
+          <footer className="border-t border-[#dfe2d9] bg-[#f6f6f1] py-8 px-5 md:px-12 max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[#4b5a51]">
             <span>Arthaprakriya Advisors LLP</span>
             <span>Personal guidance for better educational choices</span>
           </footer>
@@ -706,6 +810,12 @@ export function DiscoveryExperience() {
   if (screen === "quiz") {
     const q = questions[step];
     if (!q) return null;
+    const selectedStream = typeof answers[0] === "string" ? answers[0] : "Engineering & Technology";
+    const currentOptions =
+      step === 1
+        ? (courseOptionsByStream[selectedStream] ??
+          courseOptionsByStream["Engineering & Technology"])
+        : q.options;
     const active = answers[step];
     const isSelected = (option: string) =>
       Array.isArray(active) ? active.includes(option) : active === option;
@@ -738,14 +848,14 @@ export function DiscoveryExperience() {
             <h1 key={step}>{q.title}</h1>
             <p className="question-desc">
               {q.description}
-              {q.multi ? " (Select all that apply.)" : ""}
+              {q.multi ? " (Select up to 3.)" : ""}
             </p>
             <div
               className="option-grid"
               role={q.multi ? "group" : "radiogroup"}
               aria-label={q.title}
             >
-              {q.options.map((option, index) => (
+              {currentOptions.map((option, index) => (
                 <button
                   type="button"
                   key={option}
@@ -761,17 +871,79 @@ export function DiscoveryExperience() {
                 </button>
               ))}
             </div>
-            {step === 3 && active && (
-              <div className="qualification-extra">
-                <label htmlFor="field">
-                  Preferred course or subject <span>Optional</span>
+            {step === 2 && (
+              <div className="qualification-extra" style={{ marginTop: "1rem" }}>
+                <label htmlFor="location-city">
+                  Preferred City or State <span>Optional</span>
                 </label>
                 <input
-                  id="field"
-                  value={preferredSubject}
-                  onChange={(event) => setPreferredSubject(event.target.value)}
-                  placeholder="e.g. Computer Science, Psychology, Finance"
-                  maxLength={120}
+                  id="location-city"
+                  value={locationCity}
+                  onChange={(event) => setLocationCity(event.target.value)}
+                  placeholder="e.g. Bengaluru, Pune, Mumbai, Delhi NCR"
+                  maxLength={100}
+                />
+                <div
+                  style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    gap: "1rem",
+                    alignItems: "center",
+                  }}
+                >
+                  <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--muted-ink)" }}>
+                    Open to relocating?
+                  </span>
+                  <button
+                    type="button"
+                    className={`button-secondary ${openToRelocating === "Yes" ? "selected" : ""}`}
+                    style={{
+                      padding: "0.25rem 0.75rem",
+                      fontSize: "13px",
+                      background: openToRelocating === "Yes" ? "var(--green)" : undefined,
+                      color: openToRelocating === "Yes" ? "var(--white)" : undefined,
+                    }}
+                    onClick={() => setOpenToRelocating("Yes")}
+                  >
+                    Yes
+                  </button>
+                  <button
+                    type="button"
+                    className={`button-secondary ${openToRelocating === "No" ? "selected" : ""}`}
+                    style={{
+                      padding: "0.25rem 0.75rem",
+                      fontSize: "13px",
+                      background: openToRelocating === "No" ? "var(--green)" : undefined,
+                      color: openToRelocating === "No" ? "var(--white)" : undefined,
+                    }}
+                    onClick={() => setOpenToRelocating("No")}
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            )}
+            {step === 3 && (
+              <div className="qualification-extra" style={{ marginTop: "1rem" }}>
+                <label htmlFor="entrance-exam">
+                  Entrance Exam Taken <span>Optional</span>
+                </label>
+                <input
+                  id="entrance-exam"
+                  value={entranceExam}
+                  onChange={(event) => setEntranceExam(event.target.value)}
+                  placeholder="e.g. KCET, JEE Main, NEET, CAT, MAT"
+                  maxLength={80}
+                />
+                <label htmlFor="score-rank" style={{ marginTop: "0.75rem" }}>
+                  Score or Rank Range <span>Optional</span>
+                </label>
+                <input
+                  id="score-rank"
+                  value={scoreRankRange}
+                  onChange={(event) => setScoreRankRange(event.target.value)}
+                  placeholder="e.g. 95th Percentile / Top 5000 Rank"
+                  maxLength={80}
                 />
               </div>
             )}
@@ -835,7 +1007,7 @@ export function DiscoveryExperience() {
       <main className="loading-screen">
         <div className="loading-brand">
           <span className="brand-mark" aria-hidden="true">
-            <Compass size={18} />
+            <ButterflyLogo size={18} />
           </span>
           <span>Arthaprakriya</span>
         </div>
