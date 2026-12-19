@@ -816,7 +816,7 @@ export function DiscoveryExperience() {
                   <button
                     type="button"
                     className="hover-btn-lift home-primary-action"
-                    onClick={() => requestHomeAction("matches")}
+                    onClick={() => startQuiz(false)}
                   >
                     <span>Help me find my college</span>
                     <ArrowRight size={18} />
