@@ -15,8 +15,6 @@ import {
   MapPin,
   Maximize2,
   Menu,
-  Pause,
-  Play,
   Scale,
   Search,
   Sparkles,
@@ -426,14 +424,6 @@ export function DiscoveryExperience() {
           <div className="header-actions">
             <button
               type="button"
-              className="button-primary header-cta"
-              onClick={() => talkToAdvisor()}
-            >
-              <span>Talk to an advisor</span>
-              <ArrowUpRight size={15} />
-            </button>
-            <button
-              type="button"
               className="mobile-menu"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
@@ -481,10 +471,6 @@ export function DiscoveryExperience() {
               >
                 <span>Saved shortlist{savedIds.length > 0 ? ` (${savedIds.length})` : ""}</span>
                 <Heart size={16} />
-              </button>
-              <button type="button" className="mobile-nav-cta" onClick={() => talkToAdvisor()}>
-                <span>Talk to an advisor</span>
-                <ArrowUpRight size={16} />
               </button>
             </nav>
           </div>
@@ -679,7 +665,7 @@ export function DiscoveryExperience() {
                 <div className="animate-hero-buttons flex flex-col sm:flex-row gap-4">
                   <button
                     type="button"
-                    className="hover-btn-lift bg-[#1f4a3a] text-white h-[56px] px-8 rounded-[10px] font-semibold text-base shadow-md hover:bg-[#163529] hover:shadow-lg flex items-center justify-center gap-2"
+                    className="hover-btn-lift home-primary-action"
                     onClick={() => startQuiz(false)}
                   >
                     <span>Help me find my college</span>
@@ -687,7 +673,7 @@ export function DiscoveryExperience() {
                   </button>
                   <button
                     type="button"
-                    className="hover-btn-lift bg-white border-2 border-[#1f4a3a]/40 text-[#14261e] h-[56px] px-8 rounded-[10px] font-semibold text-base shadow-sm hover:border-[#1f4a3a] hover:bg-[#f2f5f1] flex items-center justify-center gap-2"
+                    className="hover-btn-lift home-secondary-action"
                     onClick={() => openDirectory(false)}
                   >
                     <span>Explore colleges</span>
@@ -776,24 +762,48 @@ export function DiscoveryExperience() {
             </div>
           </section>
 
-          {/* Call-to-action band */}
+          {/* Counsellor support showcase */}
           <div className="max-w-[1200px] mx-auto px-5 md:px-12 my-16">
-            <div className="bg-[#1f4a3a] text-white rounded-[24px] p-8 md:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-sm">
-              <div className="max-w-xl">
-                <h3 className="text-2xl md:text-3xl font-serif mb-2">Not sure where to start?</h3>
-                <p className="text-white/80 text-sm md:text-base leading-relaxed">
-                  Speak with an education counsellor. Clear, personal guidance from shortlist to
-                  first day on campus.
-                </p>
+            <div className="bg-[#1f4a3a] text-white rounded-[24px] p-8 md:p-12 relative overflow-hidden shadow-sm">
+              <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12 items-center">
+                <div>
+                  <p className="text-[#d9b989] text-xs font-semibold tracking-[0.18em] uppercase mb-3">
+                    Personal support, across states
+                  </p>
+                  <h3 className="text-3xl md:text-4xl font-serif mb-4">
+                    Caring counsellors for every step
+                  </h3>
+                  <p className="text-white/80 text-sm md:text-base leading-relaxed max-w-lg">
+                    Get clear, personal guidance from counsellors who understand local admissions
+                    and institutions.
+                  </p>
+                  <div className="mt-6 inline-flex items-end gap-3 border-t border-white/20 pt-5">
+                    <strong className="text-4xl font-serif leading-none">500+</strong>
+                    <span className="text-sm text-white/75 pb-1">happy students guided</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    ["KA", "Karnataka", "Counsellor"],
+                    ["MH", "Maharashtra", "Counsellor"],
+                    ["TN", "Tamil Nadu", "Counsellor"],
+                  ].map(([initials, state, role]) => (
+                    <article
+                      key={state}
+                      className="rounded-2xl bg-white/[0.08] border border-white/15 p-4 min-h-[170px] flex flex-col"
+                    >
+                      <div className="w-14 h-14 rounded-full bg-[#f0d6ad] text-[#1f4a3a] grid place-items-center text-lg font-bold border-2 border-white/70">
+                        {initials}
+                      </div>
+                      <div className="mt-auto pt-5">
+                        <p className="font-semibold text-base">{role}</p>
+                        <p className="text-sm text-white/70">{state}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
-              <button
-                type="button"
-                className="bg-white text-[#1f4a3a] h-[48px] px-7 rounded-[10px] font-semibold text-base shadow-md hover:bg-[#f6f6f1] transition-transform flex items-center justify-center gap-2 flex-shrink-0"
-                onClick={() => talkToAdvisor()}
-              >
-                <span>Talk to a counsellor</span>
-                <ArrowRight size={17} />
-              </button>
             </div>
           </div>
 
@@ -819,6 +829,10 @@ export function DiscoveryExperience() {
     const active = answers[step];
     const isSelected = (option: string) =>
       Array.isArray(active) ? active.includes(option) : active === option;
+    const canContinue =
+      step === 2
+        ? Boolean(active || locationCity.trim() || openToRelocating)
+        : Boolean(active && (!Array.isArray(active) || active.length > 0));
 
     return (
       <main className="quiz-shell">
@@ -850,27 +864,80 @@ export function DiscoveryExperience() {
               {q.description}
               {q.multi ? " (Select up to 3.)" : ""}
             </p>
-            <div
-              className="option-grid"
-              role={q.multi ? "group" : "radiogroup"}
-              aria-label={q.title}
-            >
-              {currentOptions.map((option, index) => (
-                <button
-                  type="button"
-                  key={option}
-                  className={`choice ${isSelected(option) ? "selected" : ""}`}
-                  aria-pressed={isSelected(option)}
-                  onClick={() => selectOption(option)}
+            {step === 1 || (currentOptions.length > 3 && !q.multi) ? (
+              <div className="course-select-wrap">
+                <label htmlFor="course-select">{step === 1 ? "Course" : "Selection"}</label>
+                <select
+                  id="course-select"
+                  className="course-select"
+                  value={typeof active === "string" ? active : ""}
+                  onChange={(event) => {
+                    if (event.target.value) selectOption(event.target.value);
+                  }}
                 >
-                  <span className="choice-number">0{index + 1}</span>
-                  <span className="choice-label">{option}</span>
-                  <span className={`choice-check ${q.multi ? "multi" : ""}`} aria-hidden="true">
-                    {isSelected(option) ? <Check size={14} /> : null}
+                  <option value="" disabled>
+                    {step === 1 ? "Select a course" : "Select one option"}
+                  </option>
+                  {currentOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : q.multi && currentOptions.length > 3 ? (
+              <details className="multi-select-dropdown">
+                <summary>
+                  <span>
+                    {Array.isArray(active) && active.length > 0
+                      ? active.join(", ")
+                      : "Select up to 3 options"}
                   </span>
-                </button>
-              ))}
-            </div>
+                  <ChevronDown size={18} aria-hidden="true" />
+                </summary>
+                <div className="multi-select-options">
+                  {currentOptions.map((option) => {
+                    const selected = isSelected(option);
+                    return (
+                      <button
+                        type="button"
+                        key={option}
+                        className={selected ? "selected" : ""}
+                        aria-pressed={selected}
+                        onClick={() => selectOption(option)}
+                      >
+                        <span>{option}</span>
+                        <span className="multi-select-check" aria-hidden="true">
+                          {selected ? <Check size={15} /> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            ) : (
+              <div
+                className="option-grid"
+                role={q.multi ? "group" : "radiogroup"}
+                aria-label={q.title}
+              >
+                {currentOptions.map((option, index) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={`choice ${isSelected(option) ? "selected" : ""}`}
+                    aria-pressed={isSelected(option)}
+                    onClick={() => selectOption(option)}
+                  >
+                    <span className="choice-number">0{index + 1}</span>
+                    <span className="choice-label">{option}</span>
+                    <span className={`choice-check ${q.multi ? "multi" : ""}`} aria-hidden="true">
+                      {isSelected(option) ? <Check size={14} /> : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
             {step === 2 && (
               <div className="qualification-extra" style={{ marginTop: "1rem" }}>
                 <label htmlFor="location-city">
@@ -961,7 +1028,7 @@ export function DiscoveryExperience() {
               <button
                 type="button"
                 className="button-primary next-button"
-                disabled={!active || (Array.isArray(active) && active.length === 0)}
+                disabled={!canContinue}
                 onClick={next}
               >
                 {step === questions.length - 1 ? "See my matches" : "Continue"}{" "}
@@ -982,21 +1049,9 @@ export function DiscoveryExperience() {
           <AsideReel images={q.images} playing={reelPlaying} />
           <div className="aside-shade" />
           <div className="aside-copy">
-            <span className="aside-icon" aria-hidden="true">
-              <Sparkles size={17} />
-            </span>
             <h2>{q.aside}</h2>
             <p>A calmer, clearer way to shortlist institutions where you can thrive.</p>
           </div>
-          <button
-            type="button"
-            className="aside-toggle"
-            onClick={() => setReelPlaying((value) => !value)}
-            aria-label={reelPlaying ? "Pause video and photos" : "Play video and photos"}
-          >
-            {reelPlaying ? <Pause size={13} /> : <Play size={13} />}
-            <span>{reelPlaying ? "Pause" : "Play"}</span>
-          </button>
         </aside>
       </main>
     );
