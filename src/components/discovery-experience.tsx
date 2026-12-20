@@ -615,7 +615,7 @@ export function DiscoveryExperience() {
       () => setLoadingLine((line) => (line + 1) % loadMessages.length),
       850,
     );
-    const timeout = window.setTimeout(() => setScreen("results"), 2700);
+    const timeout = window.setTimeout(() => setScreen("results"), 3000);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(timeout);
@@ -1486,7 +1486,6 @@ export function DiscoveryExperience() {
           preload="auto"
           aria-hidden="true"
         />
-        <div className="loading-video-overlay" aria-hidden="true" />
         <div className="loading-brand">
           <span className="loading-brand-mark" aria-hidden="true">
             <ButterflyLogo size={24} />
