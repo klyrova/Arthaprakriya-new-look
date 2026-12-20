@@ -179,7 +179,7 @@ button:disabled {
 
 /* ---- Page shell & sticky full-bleed header ---- */
 .page-shell {
-  --header-height: 71px;
+  --header-height: 106px;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -3595,7 +3595,7 @@ button.connect-row {
     min-height: 100svh;
   }
   .page-shell {
-    --header-height: 61px;
+    --header-height: 95px;
   }
   .bf-slot {
     width: 56px;
