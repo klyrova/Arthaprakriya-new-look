@@ -3912,6 +3912,12 @@ button.connect-row {
     padding: 12px 18px;
     font-size: 16px;
   }
+  .multi-select-dropdown,
+  .quiz-dropdown {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
   .quiz-dropdown-menu,
   .multi-select-options {
     position: fixed;
