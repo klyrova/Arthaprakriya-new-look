@@ -1357,6 +1357,68 @@ export function DiscoveryExperience() {
                 ))}
               </div>
             )}
+            <div className="mobile-quiz-options">
+              {q.multi ? (
+                <details className="mobile-quiz-dropdown mobile-multi-dropdown">
+                  <summary>
+                    <span>
+                      {Array.isArray(active) && active.length > 0
+                        ? active.join(", ")
+                        : "Select up to 3 options"}
+                    </span>
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <div className="mobile-quiz-menu" role="group" aria-label={q.title}>
+                    {currentOptions.map((option) => {
+                      const selected = isSelected(option);
+                      return (
+                        <button
+                          type="button"
+                          key={option}
+                          className={selected ? "selected" : ""}
+                          aria-pressed={selected}
+                          onClick={() => selectOption(option)}
+                        >
+                          <span>{option}</span>
+                          <span className="mobile-quiz-check" aria-hidden="true">
+                            {selected ? <Check size={15} /> : null}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </details>
+              ) : (
+                <details className="mobile-quiz-dropdown">
+                  <summary>
+                    <span className={typeof active === "string" && active ? "" : "placeholder"}>
+                      {typeof active === "string" && active
+                        ? active
+                        : "Select an option"}
+                    </span>
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <div className="mobile-quiz-menu" role="listbox" aria-label={q.title}>
+                    {currentOptions.map((option) => (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={active === option}
+                        key={option}
+                        className={active === option ? "selected" : ""}
+                        onClick={(event) => {
+                          selectOption(option);
+                          event.currentTarget.closest("details")?.removeAttribute("open");
+                        }}
+                      >
+                        <span>{option}</span>
+                        {active === option ? <Check size={16} aria-hidden="true" /> : null}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
             {step === 2 && (
               <div className="qualification-extra" style={{ marginTop: "1rem" }}>
                 <label htmlFor="location-city">

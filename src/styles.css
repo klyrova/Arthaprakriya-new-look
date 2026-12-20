@@ -3591,6 +3591,10 @@ button.connect-row {
 }
 
 /* ---- Phone layout: readable text, sticky navigation, comfortable tap targets ---- */
+.mobile-quiz-options {
+  display: none;
+}
+
 @media (max-width: 700px) {
   html,
   body {
@@ -3801,6 +3805,98 @@ button.connect-row {
   .question-desc {
     font-size: 14px;
     margin-bottom: 14px;
+  }
+  .question-wrap > .option-grid,
+  .question-wrap > .quiz-dropdown-wrap,
+  .question-wrap > .multi-select-dropdown {
+    display: none;
+  }
+  .mobile-quiz-options {
+    display: block;
+  }
+  .mobile-quiz-dropdown {
+    position: relative;
+    z-index: 12;
+  }
+  .mobile-quiz-dropdown summary {
+    min-height: 62px;
+    border: 1.5px solid #c8ceca;
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: 0 3px 12px rgba(20, 38, 30, 0.05);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.25;
+    list-style: none;
+  }
+  .mobile-quiz-dropdown summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-quiz-dropdown summary .placeholder {
+    color: #858b87;
+  }
+  .mobile-quiz-dropdown[open] summary {
+    border-color: #aeb9b2;
+  }
+  .mobile-quiz-dropdown[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .mobile-quiz-menu {
+    position: absolute;
+    z-index: 70;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: min(320px, calc(100svh - 390px));
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 18px 48px rgba(20, 38, 30, 0.22);
+    padding: 7px;
+  }
+  .mobile-quiz-menu button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .mobile-quiz-menu button:hover,
+  .mobile-quiz-menu button.selected {
+    background: var(--sage);
+    color: var(--green);
+  }
+  .mobile-quiz-menu button.selected {
+    font-weight: 650;
+  }
+  .mobile-quiz-check {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border: 1px solid #bdc7bf;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+  }
+  .mobile-quiz-menu button.selected .mobile-quiz-check {
+    border-color: var(--green);
+    background: var(--green);
   }
   .option-grid {
     grid-template-columns: 1fr;
