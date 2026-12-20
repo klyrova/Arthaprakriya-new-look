@@ -354,6 +354,92 @@ button:disabled {
 .announcement-marquee:hover .announcement-track {
   animation-play-state: paused;
 }
+.admissions-marquee {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--green);
+  color: var(--white);
+  border-top: 1px solid color-mix(in oklab, var(--green) 82%, white);
+  border-bottom: 1px solid color-mix(in oklab, var(--green) 82%, black);
+}
+.admissions-marquee-badge {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  background: color-mix(in oklab, var(--green) 88%, black);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.025em;
+}
+.admissions-marquee-badge strong {
+  font-weight: 700;
+}
+.admissions-marquee-badge span {
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #f6c453;
+  color: #082b5b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.admissions-marquee-window {
+  min-width: 0;
+  overflow: hidden;
+}
+.admissions-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: admissions-marquee-scroll 34s linear infinite;
+}
+.admissions-marquee:hover .admissions-marquee-track {
+  animation-play-state: paused;
+}
+.admissions-marquee-group {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+.admissions-marquee-group i {
+  color: #f6c453;
+  font-style: normal;
+  font-size: 12px;
+}
+@keyframes admissions-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 700px) {
+  .admissions-marquee {
+    grid-template-columns: 1fr;
+  }
+  .admissions-marquee-badge {
+    min-height: 38px;
+    justify-content: center;
+  }
+  .admissions-marquee-window {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admissions-marquee-track {
+    animation: none;
+  }
+}
 .announcement-group {
   display: flex;
   align-items: center;
@@ -4936,24 +5022,12 @@ button.connect-row {
 
 .college-logo-marquee {
   width: min(100%, 1440px);
-  margin: 0 auto 48px;
+  margin: 48px auto 18px;
   padding: 14px 0;
   overflow: hidden;
   background: transparent;
   border-top: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
   border-bottom: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
-}
-.college-logo-marquee-in-header {
-  width: 100%;
-  margin: 0;
-  padding: 8px 0;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.college-logo-marquee-in-header .college-logo-wordmark {
-  height: 64px;
-  background: transparent;
 }
 .college-logo-marquee-track {
   display: flex;

@@ -973,7 +973,31 @@ export function DiscoveryExperience() {
             </nav>
           </div>
         </div>
-      <CollegeLogoMarquee inHeader />
+        <div className="admissions-marquee" role="region" aria-label="Admissions announcements">
+          <div className="admissions-marquee-badge">
+            <strong>Admissions Open 2027–28</strong>
+            <span>NEW</span>
+          </div>
+          <div className="admissions-marquee-window">
+            <div className="admissions-marquee-track">
+              {[0, 1].map((copyIndex) => (
+                <div
+                  className="admissions-marquee-group"
+                  key={copyIndex}
+                  aria-hidden={copyIndex === 1 ? "true" : undefined}
+                >
+                  <span>Explore Top Colleges</span>
+                  <i aria-hidden="true">✦</i>
+                  <span>Personalised Admission Guidance</span>
+                  <i aria-hidden="true">✦</i>
+                  <span>Engineering | Medical | Management</span>
+                  <i aria-hidden="true">✦</i>
+                  <span>Book Your Free Counselling</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </header>
     </>
   );
@@ -1238,8 +1262,10 @@ export function DiscoveryExperience() {
             </div>
           </section>
 
+          <CollegeLogoMarquee />
+
           {/* Counsellor support showcase */}
-          <div className="counsellor-support-wrap home-premium-reveal">
+          <div className="counsellor-support-wrap">
             <div className="counsellor-support-panel">
               <div className="counsellor-support-copy">
                 <p className="counsellor-support-kicker">
