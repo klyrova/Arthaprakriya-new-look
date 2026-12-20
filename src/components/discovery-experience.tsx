@@ -16,18 +16,24 @@ import {
   Maximize2,
   Menu,
   Phone,
+  Play,
   Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import questionVideo1 from "@/assets/question-8061019.mp4";
-import questionVideo2 from "@/assets/question-13003287.mp4";
-import questionVideo3 from "@/assets/question-13978244.mp4";
-import graduationHeroImage from "@/assets/pexels-pixabay-267885.jpg";
+import questionVideo1 from "@/assets/question-8061019-720.mp4";
+import questionVideo2 from "@/assets/question-13003287-720.mp4";
+import questionVideo3 from "@/assets/question-13978244-720.mp4";
+import questionPoster from "@/assets/question-george-pak-7972324.webp";
+import graduationHeroImage from "@/assets/pexels-pixabay-267885.webp";
+import counsellorNayla from "@/assets/counsellor-nayla.webp";
+import counsellorAli from "@/assets/counsellor-ali.webp";
+import counsellorGabriel from "@/assets/counsellor-gabriel.webp";
 import { useAdvisorForm } from "@/components/advisor-form";
 import { BrandLockup, ButterflyLogo } from "@/components/brand-lockup";
 import {
@@ -107,9 +113,56 @@ function FilterDropdown({
   );
 }
 
+function QuizDropdown({
+  label,
+  value,
+  placeholder,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  options: string[];
+  onChange: (value: string) => void;
+}) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  return (
+    <div className="quiz-dropdown-wrap">
+      <label>{label}</label>
+      <details ref={detailsRef} className="quiz-dropdown">
+        <summary>
+          <span className={value ? "" : "placeholder"}>{value || placeholder}</span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="quiz-dropdown-menu" role="listbox" aria-label={label}>
+          {options.map((option) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={value === option}
+              key={option}
+              className={value === option ? "selected" : ""}
+              onClick={() => {
+                onChange(option);
+                if (detailsRef.current) detailsRef.current.open = false;
+              }}
+            >
+              <span>{option}</span>
+              {value === option ? <Check size={16} aria-hidden="true" /> : null}
+            </button>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
 // The quiz's right-hand panel continuously cycles through three videos.
-function AsideReel({ playing }: { playing: boolean }) {
+function AsideReel() {
   const [index, setIndex] = useState(0);
+  const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const secondVideoRef = useRef<HTMLVideoElement>(null);
   const thirdVideoRef = useRef<HTMLVideoElement>(null);
@@ -117,7 +170,7 @@ function AsideReel({ playing }: { playing: boolean }) {
 
   useEffect(() => {
     const videos = [videoRef.current, secondVideoRef.current, thirdVideoRef.current];
-    if (!playing) {
+    if (!started) {
       videos.forEach((video) => video?.pause());
       return;
     }
@@ -125,47 +178,56 @@ function AsideReel({ playing }: { playing: boolean }) {
       if (videoIndex === index) video?.play().catch(() => undefined);
       else video?.pause();
     });
-  }, [playing, index]);
+  }, [started, index]);
 
   const advance = () => setIndex((value) => (value + 1) % total);
 
   return (
-    <div className={`aside-reel ${playing ? "" : "paused"}`}>
+    <div className={`aside-reel ${started ? "" : "paused"}`}>
       <video
         ref={videoRef}
         className={index === 0 ? "active" : ""}
-        src={questionVideo1}
+        src={started ? questionVideo1 : undefined}
+        poster={questionPoster}
         muted
         playsInline
-        preload="metadata"
+        preload="none"
         onEnded={advance}
       />
       <video
         ref={secondVideoRef}
         className={index === 1 ? "active" : ""}
-        src={questionVideo2}
+        src={started ? questionVideo2 : undefined}
+        poster={questionPoster}
         muted
         playsInline
-        preload="metadata"
+        preload="none"
         onEnded={advance}
       />
       <video
         ref={thirdVideoRef}
         className={index === 2 ? "active" : ""}
-        src={questionVideo3}
+        src={started ? questionVideo3 : undefined}
+        poster={questionPoster}
         muted
         playsInline
-        preload="metadata"
+        preload="none"
         onEnded={advance}
       />
+      {!started && (
+        <button type="button" className="aside-video-play" onClick={() => setStarted(true)} aria-label="Play campus videos">
+          <Play size={18} fill="currentColor" />
+          <span>Play video</span>
+        </button>
+      )}
     </div>
   );
 }
 
 const counsellors = [
-  { initials: "KA", name: "Vidya", phone: "9032926925", state: "Karnataka" },
-  { initials: "AP", name: "Kumar", phone: "9837678909", state: "Andhra Pradesh" },
-  { initials: "TN", name: "Hema Sri", phone: "6938307976", state: "Tamil Nadu" },
+  { initials: "KA", name: "Vidya", phone: "9032926925", state: "Karnataka", image: counsellorNayla },
+  { initials: "AP", name: "Kumar", phone: "9837678909", state: "Andhra Pradesh", image: counsellorAli },
+  { initials: "TN", name: "Hema Sri", phone: "6938307976", state: "Tamil Nadu", image: counsellorGabriel },
 ];
 
 function CounsellorCarousel() {
@@ -212,7 +274,17 @@ function CounsellorCarousel() {
       >
         {counsellors.map((counsellor) => (
           <article key={counsellor.name} className="counsellor-card">
-            <div className="counsellor-avatar">{counsellor.initials}</div>
+            <div className="counsellor-portrait">
+              <span className="counsellor-state-badge">{counsellor.initials}</span>
+              <img
+                src={counsellor.image}
+                alt={`${counsellor.name}, ${counsellor.state} counsellor`}
+                width={400}
+                height={400}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div className="counsellor-card-details">
               <div>
                 <p className="counsellor-name">{counsellor.name}</p>
@@ -251,6 +323,203 @@ function CounsellorCarousel() {
   );
 }
 
+/*
+function AtriaProfile({
+  college,
+  match,
+  onBack,
+  onCounsellor,
+}: {
+  college: CollegeProfile;
+  match: string;
+  onBack: () => void;
+  onCounsellor: () => void;
+}) {
+  const nameRef = useRef<HTMLInputElement>(null);
+  const topicRef = useRef<HTMLSelectElement>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [topic, setTopic] = useState("Total 4-year cost");
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
+  const [submittedTopic, setSubmittedTopic] = useState("");
+
+  const chooseTopic = (nextTopic: string) => {
+    setTopic(nextTopic);
+    document.getElementById("atria-consultation")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 450);
+  };
+
+  return (
+    <main className="atria-profile-shell">
+      <div className="atria-profile-container">
+        <button type="button" className="atria-back" onClick={onBack}>
+          <ArrowLeft size={17} /> Back to matches
+        </button>
+
+        <div className="atria-profile-hero-grid">
+          <section className="atria-profile-hero">
+            <img src={college.image} alt={`Campus at ${college.name}`} referrerPolicy="no-referrer" />
+            <div className="atria-profile-hero-shade" />
+            <div className="atria-profile-hero-copy">
+              <p><MapPin size={14} /> {college.location}</p>
+              <h1>{college.name}</h1>
+              <h2>{college.course}</h2>
+              <div className="atria-profile-chips">
+                <span className="atria-admissions-chip">Admissions open 2027</span>
+                <span>NAAC accredited</span>
+                <span>Autonomous</span>
+                <span>4 years</span>
+              </div>
+            </div>
+          </section>
+
+          <aside className="atria-consult-card" id="atria-consultation">
+            {submittedTopic ? (
+              <div className="atria-thanks" role="status" aria-live="polite">
+                <CheckCircle2 size={34} />
+                <h2>Thank you</h2>
+                <p>Thanks, we have your request. We will call you about {submittedTopic}.</p>
+              </div>
+            ) : (
+              <>
+                <div className="atria-fit">
+                  <div className="atria-fit-ring"><strong>{match}</strong></div>
+                  <div>
+                    <strong>Strong match for you</strong>
+                    <p>Based on your stream, city and budget</p>
+                  </div>
+                </div>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const nextErrors: { name?: string; phone?: string } = {};
+                    if (!name.trim()) nextErrors.name = "Please enter your name.";
+                    if (phone.replace(/\D/g, "").length < 10) nextErrors.phone = "Enter at least 10 digits.";
+                    setErrors(nextErrors);
+                    if (Object.keys(nextErrors).length === 0) setSubmittedTopic(topic);
+                  }}
+                >
+                  <div className="atria-field">
+                    <label htmlFor="atria-name">Name</label>
+                    <input
+                      ref={nameRef}
+                      id="atria-name"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      autoComplete="name"
+                    />
+                    {errors.name && <small className="atria-field-error">{errors.name}</small>}
+                  </div>
+                  <div className="atria-field">
+                    <label htmlFor="atria-phone">Phone / WhatsApp</label>
+                    <input
+                      id="atria-phone"
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value)}
+                      inputMode="tel"
+                      autoComplete="tel"
+                    />
+                    {errors.phone && <small className="atria-field-error">{errors.phone}</small>}
+                  </div>
+                  <div className="atria-field">
+                    <label htmlFor="atria-topic">What do you want to know first?</label>
+                    <select
+                      ref={topicRef}
+                      id="atria-topic"
+                      value={topic}
+                      onChange={(event) => setTopic(event.target.value)}
+                    >
+                      <option>Total 4-year cost</option>
+                      <option>Placement packages</option>
+                      <option>Your admission chances</option>
+                      <option>Courses and campus</option>
+                    </select>
+                  </div>
+                  <button type="submit" className="atria-primary-action">Get my free fit report</button>
+                  <p className="atria-microcopy">15-minute call · No fee · Reply within 24 hours</p>
+                </form>
+              </>
+            )}
+          </aside>
+        </div>
+
+        <div className="atria-facts">
+          <div><span>Course</span><strong>B.E. CSE</strong></div>
+          <div><span>Location</span><strong>North Bengaluru</strong></div>
+          <div><span>Accreditation</span><strong>NAAC · Autonomous</strong></div>
+          <div><span>Admission status</span><strong>2027 · Open</strong></div>
+        </div>
+
+        <section className="atria-section">
+          <div className="atria-section-heading">
+            <p>Why this college fits you</p>
+            <h2>Three reasons it stands out</h2>
+          </div>
+          <div className="atria-three-grid">
+            <article><span>01</span><h3>Project-led learning</h3><p>Undergraduate tracks built around labs and industry partnerships, not only lectures.</p></article>
+            <article><span>02</span><h3>Career-ready location</h3><p>A technology-focused campus close to Bengaluru employers and internship opportunities.</p></article>
+            <article><span>03</span><h3>Budget friendly</h3><p>Sits in an accessible range for private engineering in the city. Exact numbers come with your report.</p></article>
+          </div>
+        </section>
+
+        <section className="atria-section">
+          <div className="atria-section-heading">
+            <p>Life around campus</p>
+            <h2>Space to study, build and belong</h2>
+          </div>
+          <div className="atria-gallery">
+            {college.gallery.slice(0, 4).map((photo, index) => (
+              <figure key={photo.label}>
+                <img src={photo.src} alt={`${photo.label} at ${college.name}`} loading="lazy" />
+                <figcaption>{["Campus courtyard", "Computer lab", "Library", "Cultural event"][index] ?? photo.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="atria-section">
+          <div className="atria-section-heading">
+            <p>What families ask next</p>
+            <h2>Get the numbers that matter</h2>
+          </div>
+          <div className="atria-three-grid atria-lock-grid">
+            {[
+              ["Total 4-year cost", "Tuition, hostel and additional costs, in one clear number."],
+              ["Placement packages", "Typical and top offers for CSE students."],
+              ["Your admission chances", "Where your profile stands against current requirements."],
+            ].map(([title, copy]) => (
+              <article key={title}>
+                <div className="atria-lock-title"><h3>{title}</h3><span>🔒</span></div>
+                <div className="atria-lock-number">XX details</div>
+                <p>{copy}</p>
+                <button type="button" onClick={() => chooseTopic(title)}>Unlock in your report</button>
+              </article>
+            ))}
+          </div>
+          <div className="atria-unlock-bar">
+            <div><strong>One free call unlocks all three</strong><span>Clear guidance in your language, matched to your budget.</span></div>
+            <button type="button" onClick={() => { chooseTopic("Courses and campus"); onCounsellor(); }}>Speak with a counsellor</button>
+          </div>
+        </section>
+
+        <section className="atria-section atria-faq">
+          <div className="atria-section-heading"><p>Quick answers</p><h2>Before you call</h2></div>
+          {[
+            ["Is the counselling really free?", "Yes. The first call and your fit report cost nothing."],
+            ["Will I be pushed to join this college?", "No. We compare several options and explain what suits you best."],
+            ["How soon will someone call?", "Usually within 24 hours, at a time you choose."],
+          ].map(([question, answer]) => (
+            <details key={question}><summary>{question}<ChevronDown size={18} /></summary><p>{answer}</p></details>
+          ))}
+        </section>
+
+        <p className="atria-disclaimer">Figures are confirmed by your advisor during counselling.</p>
+      </div>
+    </main>
+  );
+}
+*/
+
 export function DiscoveryExperience() {
   const [screen, setScreen] = useState<Screen>("home");
   const [returnScreen, setReturnScreen] = useState<ReturnScreen>("directory");
@@ -269,8 +538,8 @@ export function DiscoveryExperience() {
   const [locationFilter, setLocationFilter] = useState("All locations");
   const [disciplineFilter, setDisciplineFilter] = useState("All disciplines");
   const [savedOnly, setSavedOnly] = useState(false);
+  const [directoryLimit, setDirectoryLimit] = useState(9);
   const [loadingLine, setLoadingLine] = useState(0);
-  const [reelPlaying, setReelPlaying] = useState(false);
   const [homeGuidance, setHomeGuidance] = useState<"matches" | "colleges" | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -305,10 +574,6 @@ export function DiscoveryExperience() {
       // Ignore storage errors.
     }
   }, [savedIds]);
-
-  useEffect(() => {
-    setReelPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   // Wire Cmd/Ctrl+K shortcut to focus directory search.
   useEffect(() => {
@@ -483,6 +748,7 @@ export function DiscoveryExperience() {
     setLocationFilter("All locations");
     setDisciplineFilter("All disciplines");
     setSavedOnly(false);
+    setDirectoryLimit(9);
   };
 
   const matchedColleges = useMemo(
@@ -719,10 +985,6 @@ export function DiscoveryExperience() {
                     <dd>{college.location}</dd>
                   </div>
                   <div>
-                    <dt>Est. annual tuition</dt>
-                    <dd>{college.fee}</dd>
-                  </div>
-                  <div>
                     <dt>Duration</dt>
                     <dd>{college.duration}</dd>
                   </div>
@@ -840,6 +1102,7 @@ export function DiscoveryExperience() {
                     alt="Graduates celebrating and throwing their graduation caps"
                     width={1280}
                     height={800}
+                    decoding="async"
                     fetchPriority="high"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -911,28 +1174,30 @@ export function DiscoveryExperience() {
           </section>
 
           {/* Counsellor support showcase */}
-          <div className="max-w-[1200px] mx-auto px-5 md:px-12 my-16">
-            <div className="bg-[#1f4a3a] text-white rounded-[24px] p-8 md:p-12 relative overflow-hidden shadow-sm">
-              <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12 items-center">
-                <div>
-                  <p className="text-[#d9b989] text-xs font-semibold tracking-[0.18em] uppercase mb-3">
-                    Personal support, across states
-                  </p>
-                  <h3 className="text-3xl md:text-4xl font-serif mb-4">
-                    Caring counsellors for every step
-                  </h3>
-                  <p className="text-white/80 text-sm md:text-base leading-relaxed max-w-lg">
-                    Get clear, personal guidance from counsellors who understand local admissions
-                    and institutions.
-                  </p>
-                  <div className="mt-6 inline-flex items-end gap-3 border-t border-white/20 pt-5">
-                    <strong className="text-4xl font-serif leading-none">500+</strong>
-                    <span className="text-sm text-white/75 pb-1">happy students guided</span>
-                  </div>
+          <div className="counsellor-support-wrap">
+            <div className="counsellor-support-panel">
+              <div className="counsellor-support-copy">
+                <p className="counsellor-support-kicker">
+                  <span /> Personal support, across states
+                </p>
+                <h3>
+                  Caring counsellors for <em>every step</em>
+                </h3>
+                <p className="counsellor-support-lede">
+                  Get clear, personal guidance from counsellors who understand local admissions
+                  and institutions.
+                </p>
+                <div className="counsellor-happy-count">
+                  <UsersRound size={30} aria-hidden="true" />
+                  <strong>500+</strong>
+                  <span>happy students guided</span>
                 </div>
-
-                <CounsellorCarousel />
+                <button type="button" className="counsellor-support-cta" onClick={() => talkToAdvisor()}>
+                  Meet our counsellors <ArrowRight size={18} />
+                </button>
               </div>
+
+              <CounsellorCarousel />
             </div>
           </div>
 
@@ -1032,26 +1297,13 @@ export function DiscoveryExperience() {
               {q.multi ? " (Select up to 3.)" : ""}
             </p>
             {step === 1 || (currentOptions.length > 3 && !q.multi) ? (
-              <div className="course-select-wrap">
-                <label htmlFor="course-select">{step === 1 ? "Course" : "Selection"}</label>
-                <select
-                  id="course-select"
-                  className="course-select"
-                  value={typeof active === "string" ? active : ""}
-                  onChange={(event) => {
-                    if (event.target.value) selectOption(event.target.value);
-                  }}
-                >
-                  <option value="" disabled>
-                    {step === 1 ? "Select a course" : "Select one option"}
-                  </option>
-                  {currentOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <QuizDropdown
+                label={step === 1 ? "Course" : "Selection"}
+                value={typeof active === "string" ? active : ""}
+                placeholder={step === 1 ? "Select a course" : "Select one option"}
+                options={currentOptions}
+                onChange={selectOption}
+              />
             ) : q.multi && currentOptions.length > 3 ? (
               <details className="multi-select-dropdown">
                 <summary>
@@ -1213,7 +1465,7 @@ export function DiscoveryExperience() {
         </section>
 
         <aside className="quiz-aside">
-          <AsideReel playing={reelPlaying} />
+          <AsideReel />
           <div className="aside-shade" />
           <div className="aside-copy">
             <h2>{q.aside}</h2>
@@ -1227,15 +1479,12 @@ export function DiscoveryExperience() {
   if (screen === "loading") {
     return (
       <main className="loading-screen">
-        <video
+        <img
           className="loading-background-video"
-          src={questionVideo1}
-          muted
-          loop
-          autoPlay
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
+          src={questionPoster}
+          alt=""
+          width={800}
+          height={533}
         />
         <div className="loading-video-overlay" aria-hidden="true" />
         <div className="loading-brand">
@@ -1328,6 +1577,7 @@ export function DiscoveryExperience() {
                       src={college.image}
                       alt={`${college.name} campus`}
                       loading="lazy"
+                      decoding="async"
                       width={700}
                       height={467}
                       referrerPolicy="no-referrer"
@@ -1359,17 +1609,14 @@ export function DiscoveryExperience() {
                       </span>
                     </div>
                     <div className="college-bottom">
-                      <div>
-                        <small>Est. annual tuition</small>
-                        <strong>{college.fee}</strong>
-                      </div>
                       <button
                         type="button"
-                        className="arrow-link"
+                        className="college-show-more"
                         onClick={() => openDetails(college.id, "results")}
-                        aria-label={`View ${college.name}`}
+                        aria-label={`Show more about ${college.name}`}
                       >
-                        <ArrowUpRight size={18} />
+                        <span>Show more</span>
+                        <ArrowUpRight size={16} />
                       </button>
                     </div>
                     <div className="card-footer-action">
@@ -1468,7 +1715,7 @@ export function DiscoveryExperience() {
                 </button>
               </div>
             ) : (
-              visibleColleges.map((college) => {
+              visibleColleges.slice(0, directoryLimit).map((college) => {
                 const isSaved = savedIds.includes(college.id);
                 const isCompared = comparedIds.includes(college.id);
                 return (
@@ -1487,10 +1734,6 @@ export function DiscoveryExperience() {
                       </span>
                       <h2>{college.name}</h2>
                       <small>{college.course}</small>
-                    </div>
-                    <div className="directory-fee">
-                      <span>Est. annual tuition</span>
-                      <strong>{college.fee}</strong>
                     </div>
                     <div className="directory-row-actions">
                       <button
@@ -1529,6 +1772,16 @@ export function DiscoveryExperience() {
               })
             )}
           </section>
+
+          {visibleColleges.length > directoryLimit && (
+            <button
+              type="button"
+              className="directory-load-more"
+              onClick={() => setDirectoryLimit((limit) => limit + 9)}
+            >
+              Load more colleges
+            </button>
+          )}
 
           <button type="button" className="directory-quiz" onClick={() => startQuiz(false)}>
             <span className="directory-quiz-copy">
@@ -1573,6 +1826,13 @@ export function DiscoveryExperience() {
         <section className="detail-hero">
           <img src={college.image} alt={`Campus at ${college.name}`} referrerPolicy="no-referrer" />
           <div className="detail-overlay" />
+          <div className="admissions-status" role="status" aria-label="Admissions open for 2027">
+            <span className="admissions-status-dot" aria-hidden="true" />
+            <span className="admissions-status-copy">
+              <small>Admissions</small>
+              <strong>Open · 2027</strong>
+            </span>
+          </div>
           <div className="detail-hero-copy">
             <div className="detail-location">
               <MapPin size={14} /> {college.location}
@@ -1679,11 +1939,6 @@ export function DiscoveryExperience() {
               <span>Location &amp; accreditation</span>
               <strong>{college.location}</strong>
               <small>{college.accreditation}</small>
-            </div>
-            <div>
-              <span>Estimated annual tuition</span>
-              <strong>{college.fee}</strong>
-              <small>Illustrative sample fee</small>
             </div>
             <div>
               <span>Fit &amp; highlights</span>

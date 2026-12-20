@@ -1,17 +1,17 @@
 import campusAsset from "@/assets/college-campus.webp.asset.json";
-import campusBusinessImg from "@/assets/images/campus_business_pune_1797438692207.jpg";
-import campusDesignImg from "@/assets/images/campus_design_mumbai_1797438694022.jpg";
-import campusLawImg from "@/assets/images/campus_law_delhi_1797438694200.jpg";
-import campusMedicalImg from "@/assets/images/campus_medical_chennai_1797438694998.jpg";
-import campusTechImg from "@/assets/images/campus_tech_bengaluru_1797438692432.jpg";
-import galleryCampusBuildingImg from "@/assets/images/gallery_campus_building_1797509439949.jpg";
-import galleryCollegeLibraryImg from "@/assets/images/gallery_college_library_1797509439675.jpg";
-import galleryComputerLabImg from "@/assets/images/gallery_computer_lab_1797509439022.jpg";
-import galleryCulturalEventImg from "@/assets/images/gallery_cultural_event_1797509439247.jpg";
-import questionSaad73 from "@/assets/question-35487173.jpg";
-import questionSaad74 from "@/assets/question-35487174.jpg";
-import questionGeorge from "@/assets/question-george-pak-7972324.jpg";
-import questionNowrin from "@/assets/question-nowrin-sanjana-37071199.jpg";
+import campusBusinessImg from "@/assets/images/campus_business_pune_1797438692207.webp";
+import campusDesignImg from "@/assets/images/campus_design_mumbai_1797438694022.webp";
+import campusLawImg from "@/assets/images/campus_law_delhi_1797438694200.webp";
+import campusMedicalImg from "@/assets/images/campus_medical_chennai_1797438694998.webp";
+import campusTechImg from "@/assets/images/campus_tech_bengaluru_1797438692432.webp";
+import galleryCampusBuildingImg from "@/assets/images/gallery_campus_building_1797509439949.webp";
+import galleryCollegeLibraryImg from "@/assets/images/gallery_college_library_1797509439675.webp";
+import galleryComputerLabImg from "@/assets/images/gallery_computer_lab_1797509439022.webp";
+import galleryCulturalEventImg from "@/assets/images/gallery_cultural_event_1797509439247.webp";
+import questionSaad73 from "@/assets/question-35487173.webp";
+import questionSaad74 from "@/assets/question-35487174.webp";
+import questionGeorge from "@/assets/question-george-pak-7972324.webp";
+import questionNowrin from "@/assets/question-nowrin-sanjana-37071199.webp";
 
 export type QuizQuestion = {
   title: string;
@@ -372,5 +372,5 @@ export function getPersonalizedMatches(
     };
   });
 
-  return scored.sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
+  return scored.sort((a, b) => b.matchScore - a.matchScore).slice(0, 4);
 }
