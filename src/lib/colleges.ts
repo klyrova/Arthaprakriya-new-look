@@ -8,10 +8,10 @@ import galleryCampusBuildingImg from "@/assets/images/gallery_campus_building_17
 import galleryCollegeLibraryImg from "@/assets/images/gallery_college_library_1797509439675.webp";
 import galleryComputerLabImg from "@/assets/images/gallery_computer_lab_1797509439022.webp";
 import galleryCulturalEventImg from "@/assets/images/gallery_cultural_event_1797509439247.webp";
-import questionSaad73 from "@/assets/question-35487173.webp";
-import questionSaad74 from "@/assets/question-35487174.webp";
-import questionGeorge from "@/assets/question-george-pak-7972324.webp";
-import questionNowrin from "@/assets/question-nowrin-sanjana-37071199.webp";
+import questionSaad73 from "@/assets/question-35487173.jpg";
+import questionSaad74 from "@/assets/question-35487173.jpg";
+import questionGeorge from "@/assets/question-35487173.jpg";
+import questionNowrin from "@/assets/question-35487173.jpg";
 
 export type QuizQuestion = {
   title: string;

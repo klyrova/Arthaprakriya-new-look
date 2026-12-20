@@ -27,10 +27,12 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import questionVideo1 from "@/assets/question-8061019-720.mp4";
-import questionVideo2 from "@/assets/question-13003287-720.mp4";
-import questionVideo3 from "@/assets/question-13978244-720.mp4";
-import questionPoster from "@/assets/question-george-pak-7972324.webp";
 import graduationHeroImage from "@/assets/pexels-pixabay-267885.webp";
+import questionImage1 from "@/assets/Q1.jpg";
+import questionImage2 from "@/assets/Q2.jpg";
+import questionImage3 from "@/assets/Q3.jpg";
+import questionImage4 from "@/assets/Q4.jpg";
+import questionImage5 from "@/assets/Q5.jpg";
 import counsellorNayla from "@/assets/counsellor-nayla.webp";
 import counsellorAli from "@/assets/counsellor-ali.webp";
 import counsellorGabriel from "@/assets/counsellor-gabriel.webp";
@@ -136,6 +138,14 @@ function QuizDropdown({
           <span className={value ? "" : "placeholder"}>{value || placeholder}</span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
+        <button
+          type="button"
+          className="quiz-dropdown-backdrop"
+          aria-label={`Close ${label} options`}
+          onClick={() => {
+            if (detailsRef.current) detailsRef.current.open = false;
+          }}
+        />
         <div className="quiz-dropdown-menu" role="listbox" aria-label={label}>
           {options.map((option) => (
             <button
@@ -159,67 +169,78 @@ function QuizDropdown({
   );
 }
 
-// The quiz's right-hand panel continuously cycles through three videos.
-function AsideReel() {
-  const [index, setIndex] = useState(0);
-  const [started, setStarted] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const secondVideoRef = useRef<HTMLVideoElement>(null);
-  const thirdVideoRef = useRef<HTMLVideoElement>(null);
-  const total = 3;
-
-  useEffect(() => {
-    const videos = [videoRef.current, secondVideoRef.current, thirdVideoRef.current];
-    if (!started) {
-      videos.forEach((video) => video?.pause());
-      return;
-    }
-    videos.forEach((video, videoIndex) => {
-      if (videoIndex === index) video?.play().catch(() => undefined);
-      else video?.pause();
-    });
-  }, [started, index]);
-
-  const advance = () => setIndex((value) => (value + 1) % total);
+function MultiSelectDropdown({
+  active,
+  options,
+  onChange,
+}: {
+  active: string | string[] | undefined;
+  options: string[];
+  onChange: (value: string) => void;
+}) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const values = Array.isArray(active) ? active : [];
+  const summary =
+    values.length > 0 ? `${values.length} selected: ${values.join(", ")}` : "Select up to 3 options";
 
   return (
-    <div className={`aside-reel ${started ? "" : "paused"}`}>
-      <video
-        ref={videoRef}
-        className={index === 0 ? "active" : ""}
-        src={started ? questionVideo1 : undefined}
-        poster={questionPoster}
-        muted
-        playsInline
-        preload="none"
-        onEnded={advance}
+    <details ref={detailsRef} className="multi-select-dropdown">
+      <summary>
+        <span>{summary}</span>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
+      <button
+        type="button"
+        className="quiz-dropdown-backdrop"
+        aria-label="Close options"
+        onClick={() => {
+          if (detailsRef.current) detailsRef.current.open = false;
+        }}
       />
-      <video
-        ref={secondVideoRef}
-        className={index === 1 ? "active" : ""}
-        src={started ? questionVideo2 : undefined}
-        poster={questionPoster}
-        muted
-        playsInline
-        preload="none"
-        onEnded={advance}
-      />
-      <video
-        ref={thirdVideoRef}
-        className={index === 2 ? "active" : ""}
-        src={started ? questionVideo3 : undefined}
-        poster={questionPoster}
-        muted
-        playsInline
-        preload="none"
-        onEnded={advance}
-      />
-      {!started && (
-        <button type="button" className="aside-video-play" onClick={() => setStarted(true)} aria-label="Play campus videos">
-          <Play size={18} fill="currentColor" />
-          <span>Play video</span>
-        </button>
-      )}
+      <div className="multi-select-options">
+        {options.map((option) => {
+          const selected = values.includes(option);
+          return (
+            <button
+              type="button"
+              key={option}
+              className={selected ? "selected" : ""}
+              aria-pressed={selected}
+              onClick={() => {
+                if (!selected && values.length >= 3) return;
+                onChange(option);
+                if (!selected && values.length + 1 === 3) {
+                  window.requestAnimationFrame(() => {
+                    if (detailsRef.current) detailsRef.current.open = false;
+                  });
+                }
+              }}
+            >
+              <span>{option}</span>
+              <span className="multi-select-check" aria-hidden="true">
+                {selected ? <Check size={15} /> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+function AsideReel({ step }: { step: number }) {
+  const questionImages = [
+    questionImage1,
+    questionImage2,
+    questionImage3,
+    questionImage4,
+    questionImage5,
+  ];
+  const image = questionImages[step] ?? questionImages[questionImages.length - 1];
+
+  return (
+    <div className="aside-reel">
+      <img className="active" src={image} alt="" aria-hidden="true" />
     </div>
   );
 }
@@ -1305,35 +1326,11 @@ export function DiscoveryExperience() {
                 onChange={selectOption}
               />
             ) : q.multi && currentOptions.length > 3 ? (
-              <details className="multi-select-dropdown">
-                <summary>
-                  <span>
-                    {Array.isArray(active) && active.length > 0
-                      ? active.join(", ")
-                      : "Select up to 3 options"}
-                  </span>
-                  <ChevronDown size={18} aria-hidden="true" />
-                </summary>
-                <div className="multi-select-options">
-                  {currentOptions.map((option) => {
-                    const selected = isSelected(option);
-                    return (
-                      <button
-                        type="button"
-                        key={option}
-                        className={selected ? "selected" : ""}
-                        aria-pressed={selected}
-                        onClick={() => selectOption(option)}
-                      >
-                        <span>{option}</span>
-                        <span className="multi-select-check" aria-hidden="true">
-                          {selected ? <Check size={15} /> : null}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </details>
+              <MultiSelectDropdown
+                active={active}
+                options={currentOptions}
+                onChange={selectOption}
+              />
             ) : (
               <div
                 className="option-grid"
@@ -1357,68 +1354,6 @@ export function DiscoveryExperience() {
                 ))}
               </div>
             )}
-            <div className="mobile-quiz-options">
-              {q.multi ? (
-                <details className="mobile-quiz-dropdown mobile-multi-dropdown">
-                  <summary>
-                    <span>
-                      {Array.isArray(active) && active.length > 0
-                        ? active.join(", ")
-                        : "Select up to 3 options"}
-                    </span>
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </summary>
-                  <div className="mobile-quiz-menu" role="group" aria-label={q.title}>
-                    {currentOptions.map((option) => {
-                      const selected = isSelected(option);
-                      return (
-                        <button
-                          type="button"
-                          key={option}
-                          className={selected ? "selected" : ""}
-                          aria-pressed={selected}
-                          onClick={() => selectOption(option)}
-                        >
-                          <span>{option}</span>
-                          <span className="mobile-quiz-check" aria-hidden="true">
-                            {selected ? <Check size={15} /> : null}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </details>
-              ) : (
-                <details className="mobile-quiz-dropdown">
-                  <summary>
-                    <span className={typeof active === "string" && active ? "" : "placeholder"}>
-                      {typeof active === "string" && active
-                        ? active
-                        : "Select an option"}
-                    </span>
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </summary>
-                  <div className="mobile-quiz-menu" role="listbox" aria-label={q.title}>
-                    {currentOptions.map((option) => (
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={active === option}
-                        key={option}
-                        className={active === option ? "selected" : ""}
-                        onClick={(event) => {
-                          selectOption(option);
-                          event.currentTarget.closest("details")?.removeAttribute("open");
-                        }}
-                      >
-                        <span>{option}</span>
-                        {active === option ? <Check size={16} aria-hidden="true" /> : null}
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </div>
             {step === 2 && (
               <div className="qualification-extra" style={{ marginTop: "1rem" }}>
                 <label htmlFor="location-city">
@@ -1527,7 +1462,7 @@ export function DiscoveryExperience() {
         </section>
 
         <aside className="quiz-aside">
-          <AsideReel />
+          <AsideReel step={step} />
           <div className="aside-shade" />
           <div className="aside-copy">
             <h2>{q.aside}</h2>
@@ -1541,12 +1476,15 @@ export function DiscoveryExperience() {
   if (screen === "loading") {
     return (
       <main className="loading-screen">
-        <img
+        <video
           className="loading-background-video"
-          src={questionPoster}
-          alt=""
-          width={800}
-          height={533}
+          src={questionVideo1}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
         />
         <div className="loading-video-overlay" aria-hidden="true" />
         <div className="loading-brand">
