@@ -33,6 +33,15 @@ import questionImage2 from "@/assets/Q2.jpg";
 import questionImage3 from "@/assets/Q3.jpg";
 import questionImage4 from "@/assets/Q4.jpg";
 import questionImage5 from "@/assets/Q5.jpg";
+import marqueeApollo from "@/assets/marquee-apollo.jpg";
+import marqueeNh from "@/assets/marquee-nh.png";
+import marqueeBms from "@/assets/marquee-bms.png";
+import marqueeMotherTeresa from "@/assets/marquee-mother-teresa.png";
+import marqueeVvism from "@/assets/marquee-vvism.png";
+import marqueeSiddhartha from "@/assets/marquee-siddhartha.jpg";
+import marqueeVemu from "@/assets/marquee-vemu.jpg";
+import marqueeSvce from "@/assets/marquee-svce.png";
+import marqueeMits from "@/assets/marquee-mits.jfif";
 import counsellorNayla from "@/assets/counsellor-nayla.webp";
 import counsellorAli from "@/assets/counsellor-ali.webp";
 import counsellorGabriel from "@/assets/counsellor-gabriel.webp";
@@ -67,11 +76,10 @@ const loadMessages = [
 ];
 
 const marqueeItems = [
-  "Admissions guidance open for 2027",
-  "Find colleges matched to your stream, city & annual budget",
-  "Compare tuition, courses & campus galleries side by side",
-  "Shortlist & save favourite colleges for quick review",
-  "Speak 1-on-1 with an Arthaprakriya education advisor",
+  "Share your goals",
+  "Review your matches",
+  "Compare clearly",
+  "Get personal support",
 ];
 
 function FilterDropdown({
@@ -344,6 +352,43 @@ function CounsellorCarousel() {
   );
 }
 
+function CollegeLogoMarquee({ inHeader = false }: { inHeader?: boolean }) {
+  const logos = [
+    ["Apollo University", marqueeApollo],
+    ["New Horizons", marqueeNh],
+    ["BMS College of Engineering", marqueeBms],
+    ["Mother Teresa College", marqueeMotherTeresa],
+    ["VVISM", marqueeVvism],
+    ["Siddhartha Institutions", marqueeSiddhartha],
+    ["Vemu Institute of Technology", marqueeVemu],
+    ["SVCE", marqueeSvce],
+    ["Madanapalle Institute of Technology", marqueeMits],
+  ];
+
+  return (
+    <section
+      className={`college-logo-marquee${inHeader ? " college-logo-marquee-in-header" : ""}`}
+      aria-label="Featured colleges"
+    >
+      <div className="college-logo-marquee-track">
+        {[0, 1].map((copyIndex) => (
+          <div
+            className="college-logo-marquee-group"
+            key={copyIndex}
+            aria-hidden={copyIndex === 1 ? "true" : undefined}
+          >
+            {logos.map(([name, logo]) => (
+              <div className="college-logo-wordmark" key={`${copyIndex}-${name}`}>
+                <img src={logo} alt={name} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /*
 function AtriaProfile({
   college,
@@ -563,6 +608,7 @@ export function DiscoveryExperience() {
   const [loadingLine, setLoadingLine] = useState(0);
   const [homeGuidance, setHomeGuidance] = useState<"matches" | "colleges" | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const stickyHeaderRef = useRef<HTMLElement>(null);
   const touchStartXRef = useRef<number | null>(null);
   const openAdvisorForm = useAdvisorForm();
 
@@ -640,7 +686,7 @@ export function DiscoveryExperience() {
       },
       { threshold: 0.15 },
     );
-    const elements = document.querySelectorAll(".scroll-reveal");
+    const elements = document.querySelectorAll(".scroll-reveal, .home-premium-reveal");
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [screen]);
@@ -648,6 +694,21 @@ export function DiscoveryExperience() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen, step]);
+
+  useEffect(() => {
+    const header = stickyHeaderRef.current;
+    const pageShell = header?.parentElement;
+    if (!header || !pageShell) return;
+
+    const updateHeaderHeight = () => {
+      pageShell.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
+    };
+
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [screen]);
 
   const answerSummary = () => {
     const summary: Record<string, string> = {};
@@ -823,7 +884,7 @@ export function DiscoveryExperience() {
 
   const renderStickyHeader = () => (
     <>
-      <header className="site-header">
+      <header ref={stickyHeaderRef} className="site-header">
         <div className="site-header-inner">
           <BrandLockup onClick={goHome} />
 
@@ -912,24 +973,7 @@ export function DiscoveryExperience() {
             </nav>
           </div>
         </div>
-      <div className="announcement-marquee" role="region" aria-label="Admissions announcements">
-        <div className="announcement-track">
-          <div className="announcement-group">
-            {marqueeItems.map((item) => (
-              <span key={item} className="announcement-item">
-                {item}
-              </span>
-            ))}
-          </div>
-          <div className="announcement-group" aria-hidden="true">
-            {marqueeItems.map((item) => (
-              <span key={`dup-${item}`} className="announcement-item">
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      <CollegeLogoMarquee inHeader />
       </header>
     </>
   );
@@ -1139,10 +1183,10 @@ export function DiscoveryExperience() {
 
           {/* How it works Section */}
           <section
-            className="border-y border-[#dfe2d9] bg-white py-16 px-5 md:px-12"
+            className="home-how-section border-y border-[#dfe2d9] bg-white py-16 px-5 md:px-12"
             aria-labelledby="how-it-works-title"
           >
-            <div className="max-w-[1200px] mx-auto">
+            <div className="home-premium-reveal max-w-[1200px] mx-auto">
               <p className="text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-2">
                 A SIMPLE WAY FORWARD
               </p>
@@ -1179,7 +1223,7 @@ export function DiscoveryExperience() {
                 ).map(([number, title, detail]) => (
                   <article
                     key={number}
-                    className="bg-[#f6f6f1] border border-[#dfe2d9] rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+                    className="home-premium-reveal bg-[#f6f6f1] border border-[#dfe2d9] rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
                   >
                     <div>
                       <span className="font-mono text-[#b9814a] font-semibold text-sm block mb-3">
@@ -1195,7 +1239,7 @@ export function DiscoveryExperience() {
           </section>
 
           {/* Counsellor support showcase */}
-          <div className="counsellor-support-wrap">
+          <div className="counsellor-support-wrap home-premium-reveal">
             <div className="counsellor-support-panel">
               <div className="counsellor-support-copy">
                 <p className="counsellor-support-kicker">
