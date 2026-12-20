@@ -725,11 +725,11 @@ export function DiscoveryExperience() {
     return summary;
   };
 
-  const talkToAdvisor = (college?: string) => {
+  const talkToAdvisor = (college?: string, city?: string) => {
     setMobileMenuOpen(false);
     openAdvisorForm({
       quizAnswers: answerSummary(),
-      ...(college ? { college, onSubmitted: () => setEnquired(true) } : {}),
+      ...(college ? { college, city, onSubmitted: () => setEnquired(true) } : {}),
     });
   };
 
@@ -1098,7 +1098,7 @@ export function DiscoveryExperience() {
                     className="button-primary"
                     onClick={() => {
                       setCompareOpen(false);
-                      talkToAdvisor(college.name);
+                      talkToAdvisor(college.name, college.city);
                     }}
                   >
                     Ask advisor <ArrowRight size={14} />
@@ -1993,7 +1993,7 @@ export function DiscoveryExperience() {
             <button
               type="button"
               className="button-primary"
-              onClick={() => talkToAdvisor(college.name)}
+              onClick={() => talkToAdvisor(college.name, college.city)}
             >
               {enquired ? "We’ll be in touch" : "Speak with a counsellor"} <ArrowRight size={15} />
             </button>
@@ -2180,7 +2180,7 @@ export function DiscoveryExperience() {
                     onClick={() => {
                       const targetName = websiteModalCollege.name;
                       setWebsiteModalCollege(null);
-                      talkToAdvisor(targetName);
+                      talkToAdvisor(targetName, websiteModalCollege.city);
                     }}
                   >
                     Request verified brochure <ArrowRight size={15} />

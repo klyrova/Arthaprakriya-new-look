@@ -17,6 +17,7 @@ import { enquirySchema } from "@/lib/enquiry-schema";
 
 type OpenOptions = {
   college?: string;
+  city?: string;
   quizAnswers?: Record<string, string>;
   onSubmitted?: () => void;
 };
@@ -66,6 +67,12 @@ export function AdvisorFormProvider({ children }: { children: ReactNode }) {
     setSent(false);
     setFailed(false);
     setErrors({});
+    setValues({
+      ...emptyValues,
+      message: next.college
+        ? `I need More Information about ${next.college}${next.city ? `, ${next.city}` : ""}`
+        : "",
+    });
     setOpen(true);
   }, []);
 
@@ -132,7 +139,7 @@ export function AdvisorFormProvider({ children }: { children: ReactNode }) {
                 </Dialog.Title>
                 <Dialog.Description className="adv-desc">
                   {options.college
-                    ? `Share your details and an advisor will contact you about ${options.college}.`
+                    ? `Share your details and an advisor will contact you about ${options.college}${options.city ? `, ${options.city}` : ""}.`
                     : "Share your details and an advisor will contact you."}
                 </Dialog.Description>
                 <form className="adv-form" onSubmit={onSubmit} noValidate>
