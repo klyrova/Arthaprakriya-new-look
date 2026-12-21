@@ -54,6 +54,12 @@ export type MatchedCollege = CollegeProfile & {
   tag: string;
 };
 
+export const supportedRegionOptions = [
+  "Andhra Pradesh",
+  "Bengaluru, Karnataka",
+  "Chennai, Tamil Nadu",
+];
+
 export const courseOptionsByStream: Record<string, string[]> = {
   "Engineering & Technology": [
     "B.E. / B.Tech – Computer Science & Engineering",
@@ -109,7 +115,7 @@ export const questions: QuizQuestion[] = [
     title: "Where would you prefer to study? (Location)",
     description: "Choose your preferred region or study destination.",
     aside: "The right opportunity, in the right location.",
-    options: ["Bengaluru", "Hyderabad", "Andhra Pradesh"],
+    options: supportedRegionOptions,
     images: [questionGeorge, questionNowrin],
   },
   {
@@ -176,7 +182,7 @@ const sampleCampusGallery: GalleryPhoto[] = [
   },
 ];
 
-export const colleges: CollegeProfile[] = [
+const allCollegeProfiles: CollegeProfile[] = [
   {
     id: "atria-bengaluru",
     name: "Atria Institute of Technology",
@@ -298,6 +304,15 @@ export const colleges: CollegeProfile[] = [
     gallery: sampleCampusGallery,
   },
 ];
+
+export const colleges = allCollegeProfiles.filter((college) => {
+  const location = `${college.city}, ${college.location}`.toLowerCase();
+  return (
+    location.includes("andhra pradesh") ||
+    (location.includes("bengaluru") && location.includes("karnataka")) ||
+    (location.includes("chennai") && location.includes("tamil nadu"))
+  );
+});
 
 function matchesBudget(annualFeeLakhs: number, budgetChoice: string | undefined): boolean {
   if (!budgetChoice || budgetChoice === "I’m still exploring") return true;

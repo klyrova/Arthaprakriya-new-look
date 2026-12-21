@@ -55,6 +55,7 @@ import {
   getPersonalizedMatches,
   questions,
   courseOptionsByStream,
+  supportedRegionOptions,
   type CollegeProfile,
 } from "@/lib/colleges";
 
@@ -68,16 +69,7 @@ type CourseDirectoryItem = {
 
 const SAVED_STORAGE_KEY = "arthaprakriya_saved_colleges";
 
-const disciplines = [
-  "All disciplines",
-  "Engineering & Technology",
-  "Medical & Health Sciences",
-  "Business & Management",
-  "Design & Creative Arts",
-  "Law & Public Policy",
-  "Arts & Humanities",
-];
-const featuredDisciplines = disciplines.filter((discipline) => discipline !== "All disciplines");
+const featuredDisciplines = [...new Set(colleges.map((college) => college.discipline))];
 const courseDirectoryItems: CourseDirectoryItem[] = [
   { name: "B.Tech", disciplines: ["Engineering & Technology"] },
   { name: "MBA", disciplines: ["Business & Management"] },
@@ -457,10 +449,8 @@ function FeaturedCollegesSection({
 function TopStudyPlaces({ onExplore }: { onExplore: () => void }) {
   const railRef = useRef<HTMLDivElement>(null);
   const places = [
-    { city: "Delhi NCR", state: "Delhi NCR" },
+    { city: "Andhra Pradesh", state: "Andhra Pradesh" },
     { city: "Bengaluru", state: "Karnataka" },
-    { city: "Pune", state: "Maharashtra" },
-    { city: "Mumbai", state: "Maharashtra" },
     { city: "Chennai", state: "Tamil Nadu" },
   ].map((place) => ({
     ...place,
@@ -847,7 +837,7 @@ export function DiscoveryExperience() {
         summary[question.title] = Array.isArray(answer) ? answer.join(", ") : answer;
       }
     });
-    if (locationCity.trim()) summary["Preferred City / State"] = locationCity.trim();
+    if (locationCity.trim()) summary["Preferred Study Region"] = locationCity.trim();
     if (openToRelocating) summary["Open to relocating"] = openToRelocating;
     if (entranceExam.trim()) summary["Entrance Exam Taken"] = entranceExam.trim();
     if (scoreRankRange.trim()) summary["Score / Rank Range"] = scoreRankRange.trim();
@@ -1407,7 +1397,7 @@ export function DiscoveryExperience() {
             <div className="counsellor-support-panel">
               <div className="counsellor-support-copy">
                 <p className="counsellor-support-kicker">
-                  <span /> Personal support, across states
+                  <span /> Personal support across our regions
                 </p>
                 <h3>
                   Caring counsellors for <em>every step</em>
@@ -1463,13 +1453,13 @@ export function DiscoveryExperience() {
                 </button>
               </nav>
 
-              <div className="site-footer-map" role="img" aria-label="Arthaprakriya supports students across India">
+              <div className="site-footer-map" role="img" aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai">
                 <div className="site-footer-map-grid" aria-hidden="true" />
                 <div className="site-footer-map-card">
                   <span className="site-footer-map-pin"><MapPin size={18} /></span>
                   <span>
-                    <strong>Personal guidance, wherever you are</strong>
-                    <small>Supporting students across India</small>
+                    <strong>Personal guidance across our supported regions</strong>
+                    <small>Andhra Pradesh · Bengaluru · Chennai</small>
                   </span>
                 </div>
                 <div className="site-footer-map-route" aria-hidden="true" />
@@ -1614,15 +1604,19 @@ export function DiscoveryExperience() {
             {step === 2 && (
               <div className="qualification-extra" style={{ marginTop: "1rem" }}>
                 <label htmlFor="location-city">
-                  Preferred City or State <span>Optional</span>
+                  Preferred Study Region <span>Optional</span>
                 </label>
-                <input
+                <select
                   id="location-city"
                   value={locationCity}
                   onChange={(event) => setLocationCity(event.target.value)}
-                  placeholder="e.g. Bengaluru, Pune, Mumbai, Delhi NCR"
-                  maxLength={100}
-                />
+                  aria-label="Preferred study region"
+                >
+                  <option value="">Select a supported region</option>
+                  {supportedRegionOptions.map((region) => (
+                    <option key={region} value={region}>{region}</option>
+                  ))}
+                </select>
                 <div
                   style={{
                     marginTop: "0.75rem",

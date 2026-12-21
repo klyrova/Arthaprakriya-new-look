@@ -1372,7 +1372,8 @@ a.button-primary {
   color: var(--muted-ink);
   font-weight: 400;
 }
-.qualification-extra input {
+.qualification-extra input,
+.qualification-extra select {
   height: 44px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -1380,6 +1381,9 @@ a.button-primary {
   padding: 0 14px;
   font-size: 14px;
   color: var(--ink);
+}
+.qualification-extra select {
+  cursor: pointer;
 }
 .qualification-extra input::placeholder {
   color: #969b93;
@@ -4755,7 +4759,8 @@ button.connect-row {
     padding: 10px 14px;
     font-size: 15px;
   }
-  .qualification-extra input {
+  .qualification-extra input,
+  .qualification-extra select {
     height: 48px;
     font-size: 16px;
   }
