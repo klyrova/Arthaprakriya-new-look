@@ -2073,6 +2073,33 @@ a.button-primary {
   background: var(--green);
   color: var(--white);
 }
+@media (max-width: 700px) {
+  .top-colleges-disciplines {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 1px 8px;
+    scroll-snap-type: x proximity;
+    scrollbar-color: color-mix(in oklab, var(--green) 35%, transparent) transparent;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-colleges-disciplines button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .top-colleges-disciplines::-webkit-scrollbar {
+    height: 4px;
+  }
+  .top-colleges-disciplines::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--green) 35%, transparent);
+  }
+}
 .top-colleges-disclaimer {
   margin: 14px 0 0;
   color: var(--muted-ink);

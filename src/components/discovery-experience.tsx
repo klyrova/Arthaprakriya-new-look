@@ -405,7 +405,11 @@ function FeaturedCollegesSection({
           <h2 id="featured-colleges-title">Featured colleges</h2>
         </div>
       </div>
-      <div className="top-colleges-disciplines" aria-label="Filter featured colleges by study area">
+      <div
+        className="top-colleges-disciplines"
+        role="group"
+        aria-label="Filter featured colleges by study area"
+      >
         {featuredDisciplines.map((discipline) => (
           <button
             type="button"
