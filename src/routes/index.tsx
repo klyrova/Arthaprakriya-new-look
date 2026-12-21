@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { AuthProvider } from "@/components/auth-context";
 import { AdvisorFormProvider } from "@/components/advisor-form";
 import { DiscoveryExperience } from "@/components/discovery-experience";
 import { FloatingConnect } from "@/components/floating-connect";
@@ -27,10 +28,12 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <AdvisorFormProvider>
-      <IntroLoader />
-      <DiscoveryExperience />
-      <FloatingConnect />
-    </AdvisorFormProvider>
+    <AuthProvider>
+      <AdvisorFormProvider>
+        <IntroLoader />
+        <DiscoveryExperience />
+        <FloatingConnect />
+      </AdvisorFormProvider>
+    </AuthProvider>
   );
 }

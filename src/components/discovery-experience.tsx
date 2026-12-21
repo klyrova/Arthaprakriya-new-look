@@ -13,6 +13,7 @@ import {
   Heart,
   Images,
   Mail,
+  LogOut,
   MapPin,
   Maximize2,
   Menu,
@@ -24,6 +25,7 @@ import {
   Sparkles,
   Trophy,
   UsersRound,
+  UserRound,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -48,8 +50,15 @@ import counsellorNayla from "@/assets/counsellor-nayla.webp";
 import counsellorAli from "@/assets/counsellor-ali.webp";
 import counsellorGabriel from "@/assets/counsellor-gabriel.webp";
 import { useAdvisorForm } from "@/components/advisor-form";
+import { useAuth } from "@/components/auth-hooks";
+import { LoginPage } from "@/components/auth/login-page";
+import { ProfilePage } from "@/components/auth/profile-page";
+import { SavedCoursesPage } from "@/components/auth/saved-courses-page";
+import { SignupPage } from "@/components/auth/signup-page";
 import { BrandLockup, ButterflyLogo } from "@/components/brand-lockup";
+import { CitySelector, type SupportedCity } from "@/components/city-selector";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import type { ProfileChanges, SignupCredentials } from "@/lib/auth-service";
 import {
   colleges,
   getPersonalizedMatches,
@@ -58,8 +67,23 @@ import {
   supportedRegionOptions,
   type CollegeProfile,
 } from "@/lib/colleges";
+import {
+  getProtectedScreenDecision,
+  type ProtectedScreen,
+} from "@/lib/protected-screen";
 
-type Screen = "home" | "quiz" | "loading" | "results" | "directory" | "details";
+type Screen =
+  | "home"
+  | "quiz"
+  | "loading"
+  | "results"
+  | "directory"
+  | "details"
+  | "login"
+  | "signup"
+  | "profile"
+  | "saved-courses";
+type PendingScreen = "home" | ProtectedScreen;
 type ReturnScreen = "results" | "directory";
 type Answers = Record<number, string | string[]>;
 type CourseDirectoryItem = {
@@ -446,62 +470,6 @@ function FeaturedCollegesSection({
   );
 }
 
-function TopStudyPlaces({ onExplore }: { onExplore: () => void }) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const places = [
-    { city: "Andhra Pradesh", state: "Andhra Pradesh" },
-    { city: "Bengaluru", state: "Karnataka" },
-    { city: "Chennai", state: "Tamil Nadu" },
-  ].map((place) => ({
-    ...place,
-    image: colleges.find((college) => college.city === place.city)?.image ?? graduationHeroImage,
-  }));
-
-  const scroll = (direction: number) => {
-    railRef.current?.scrollBy({ left: direction * 300, behavior: "smooth" });
-  };
-
-  return (
-    <section className="top-study-places" aria-labelledby="top-study-places-title">
-      <div className="top-study-places-heading">
-        <div>
-          <p className="eyebrow">Find your place to learn</p>
-          <h2 id="top-study-places-title">Top study places</h2>
-        </div>
-        <div className="study-place-controls">
-          <button type="button" onClick={() => scroll(-1)} aria-label="Scroll study places left">
-            <ChevronLeft size={20} />
-          </button>
-          <button type="button" onClick={() => scroll(1)} aria-label="Scroll study places right">
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
-      <div className="study-place-rail" ref={railRef}>
-        {places.map((place) => (
-          <button
-            type="button"
-            className="study-place-card"
-            key={place.city}
-            onClick={onExplore}
-            aria-label={`Explore colleges in ${place.city}, ${place.state}`}
-          >
-            <span className="study-place-image">
-              <img src={place.image} alt="" loading="lazy" />
-              <span className="study-place-state">
-                <MapPin size={13} aria-hidden="true" />
-                {place.state}
-              </span>
-            </span>
-            <span className="study-place-city">{place.city}</span>
-            <span className="study-place-link">Explore study options <ArrowUpRight size={14} /></span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /*
 function AtriaProfile({
   college,
@@ -700,7 +668,18 @@ function AtriaProfile({
 */
 
 export function DiscoveryExperience() {
+  const {
+    user,
+    signUp,
+    signIn,
+    signInSample,
+    updateProfile,
+    isUsernameAvailable,
+    isEmailAvailable,
+    signOut,
+  } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
+  const [pendingScreen, setPendingScreen] = useState<PendingScreen>("home");
   const [returnScreen, setReturnScreen] = useState<ReturnScreen>("directory");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -714,6 +693,9 @@ export function DiscoveryExperience() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [enquired, setEnquired] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedStudyCity, setSelectedStudyCity] = useState<SupportedCity | null>(null);
+  const [savedCourseNames, setSavedCourseNames] = useState<string[]>([]);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [courseDrawerOpen, setCourseDrawerOpen] = useState(false);
   const [courseDrawerView, setCourseDrawerView] = useState<"courses" | "categories">("courses");
   const [courseDrawerSearch, setCourseDrawerSearch] = useState("");
@@ -729,6 +711,7 @@ export function DiscoveryExperience() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stickyHeaderRef = useRef<HTMLElement>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const openAdvisorForm = useAdvisorForm();
 
   const [locationCity, setLocationCity] = useState("");
@@ -791,6 +774,24 @@ export function DiscoveryExperience() {
     if (screen !== "details") setGalleryIndex(null);
   }, [screen]);
 
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !profileMenuRef.current?.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [profileMenuOpen]);
+
   // IntersectionObserver fallback for scroll reveal animations
   useEffect(() => {
     if (screen !== "home") return;
@@ -852,8 +853,49 @@ export function DiscoveryExperience() {
     });
   };
 
-  const startQuiz = (fromBeginning = false) => {
+  const requestLogin = (destination: ProtectedScreen, authPage: "login" | "signup" = "login") => {
+    setPendingScreen(destination);
+    setHomeGuidance(null);
     setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+    setScreen(authPage);
+  };
+
+  const requireAuthentication = (destination: ProtectedScreen) => {
+    const decision = getProtectedScreenDecision(Boolean(user), destination);
+    if (decision.allowed) return true;
+    requestLogin(decision.destination, decision.redirectTo);
+    return false;
+  };
+
+  const completeAuthentication = () => {
+    setProfileMenuOpen(false);
+    setScreen(pendingScreen);
+    setPendingScreen("home");
+  };
+
+  const handleLogin = async (identifier: string, password: string) => {
+    await signIn(identifier, password);
+    completeAuthentication();
+  };
+
+  const handleSampleLogin = async () => {
+    await signInSample();
+    completeAuthentication();
+  };
+
+  const logout = () => {
+    try {
+      signOut();
+    } finally {
+      setProfileMenuOpen(false);
+      setHomeGuidance(null);
+      setSavedOnly(false);
+      setScreen("home");
+    }
+  };
+
+  const startQuiz = (fromBeginning = false) => {
     if (fromBeginning) {
       setStep(0);
     } else {
@@ -863,16 +905,23 @@ export function DiscoveryExperience() {
       });
       setStep(firstUnanswered === -1 ? 0 : firstUnanswered);
     }
+    if (!requireAuthentication("quiz")) return;
+    setMobileMenuOpen(false);
     setScreen("quiz");
   };
 
   const openDirectory = (onlySaved = false) => {
     setMobileMenuOpen(false);
     setSavedOnly(onlySaved);
+    if (!requireAuthentication("directory")) return;
     setScreen("directory");
   };
 
   const requestHomeAction = (action: "matches" | "colleges") => {
+    if (!user) {
+      requestLogin(action === "matches" ? "quiz" : "directory");
+      return;
+    }
     if (screen === "home") {
       setMobileMenuOpen(false);
       setHomeGuidance(action);
@@ -923,6 +972,11 @@ export function DiscoveryExperience() {
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
 
+  const toggleSavedCourse = (course: string) =>
+    setSavedCourseNames((current) =>
+      current.includes(course) ? current.filter((item) => item !== course) : [...current, course],
+    );
+
   const toggleCompare = (id: string) =>
     setComparedIds((current) => {
       if (current.includes(id)) return current.filter((item) => item !== id);
@@ -931,26 +985,41 @@ export function DiscoveryExperience() {
     });
 
   const openDetails = (id: string, source: ReturnScreen) => {
-    setMobileMenuOpen(false);
     setSelectedCollegeId(id);
     setReturnScreen(source);
     setEnquired(false);
     setGalleryIndex(null);
+    if (!requireAuthentication("details")) return;
+    setMobileMenuOpen(false);
     setScreen("details");
   };
 
   const goHome = () => {
     setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
     setScreen("home");
   };
 
   const resetDirectoryFilters = () => {
     setSearch("");
+    setSelectedStudyCity(null);
     setSelectedDirectoryCourse(null);
     setSelectedCourseCity(null);
     setSelectedCourseProgram(null);
     setSavedOnly(false);
     setDirectoryLimit(9);
+  };
+
+  const selectStudyCity = (city: SupportedCity) => {
+    resetDirectoryFilters();
+    setSelectedStudyCity(city);
+    requestHomeAction("colleges");
+  };
+
+  const browseSavedCourses = () => {
+    setScreen("directory");
+    setCourseDrawerView("courses");
+    setCourseDrawerOpen(true);
   };
 
   const matchedColleges = useMemo(
@@ -969,12 +1038,32 @@ export function DiscoveryExperience() {
         );
         const matchesCourse =
           !selectedCourse || selectedCourse.disciplines.includes(college.discipline);
+        const matchesStudyCity =
+          !selectedStudyCity ||
+          (selectedStudyCity === "Andhra Pradesh"
+            ? college.location.toLowerCase().includes("andhra pradesh")
+            : college.city === selectedStudyCity.split(" (")[0]);
         const matchesCity = !selectedCourseCity || college.city === selectedCourseCity;
         const matchesProgram = !selectedCourseProgram || college.course === selectedCourseProgram;
         const matchesSaved = !savedOnly || savedIds.includes(college.id);
-        return matchesSearch && matchesCourse && matchesCity && matchesProgram && matchesSaved;
+        return (
+          matchesSearch &&
+          matchesCourse &&
+          matchesStudyCity &&
+          matchesCity &&
+          matchesProgram &&
+          matchesSaved
+        );
       }),
-    [search, selectedDirectoryCourse, selectedCourseCity, selectedCourseProgram, savedOnly, savedIds],
+    [
+      search,
+      selectedStudyCity,
+      selectedDirectoryCourse,
+      selectedCourseCity,
+      selectedCourseProgram,
+      savedOnly,
+      savedIds,
+    ],
   );
 
   const comparedColleges = useMemo(
@@ -1004,6 +1093,105 @@ export function DiscoveryExperience() {
         : screen === "directory" && savedOnly
           ? "saved"
           : "colleges";
+
+  const renderProfileMenu = () => (
+    <div className="header-profile-menu" ref={profileMenuRef}>
+      <button
+        type="button"
+        className="header-profile-trigger"
+        aria-label={user ? `Open profile menu for ${user.username}` : "Open login and signup menu"}
+        aria-haspopup="menu"
+        aria-expanded={profileMenuOpen}
+        onClick={() => setProfileMenuOpen((open) => !open)}
+      >
+        <span className="header-profile-avatar" aria-hidden="true">
+          <UserRound size={18} />
+        </span>
+        {user && <span className="header-profile-name">{user.username}</span>}
+      </button>
+      {profileMenuOpen && (
+        <div className="header-profile-dropdown" role="menu" aria-label="Account options">
+          {user ? (
+            <>
+              <div className="header-profile-dropdown-heading">
+                <strong>{user.username}</strong>
+                <span>{user.email}</span>
+              </div>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setScreen("profile");
+                }}
+              >
+                <UserRound size={16} aria-hidden="true" />
+                My Profile
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  openDirectory(true);
+                }}
+              >
+                <Heart size={16} aria-hidden="true" />
+                My Saved Colleges
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setScreen("saved-courses");
+                }}
+              >
+                <BookOpen size={16} aria-hidden="true" />
+                My Saved Courses
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="header-profile-logout"
+                onClick={logout}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setPendingScreen("home");
+                  setScreen("login");
+                }}
+              >
+                <UserRound size={16} aria-hidden="true" />
+                Login
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setPendingScreen("home");
+                  setScreen("signup");
+                }}
+              >
+                <ArrowRight size={16} aria-hidden="true" />
+                Sign Up
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   const renderStickyHeader = () => (
     <>
@@ -1043,6 +1231,7 @@ export function DiscoveryExperience() {
           </nav>
 
           <div className="header-actions">
+            {renderProfileMenu()}
             <button
               type="button"
               className="mobile-menu"
@@ -1235,6 +1424,69 @@ export function DiscoveryExperience() {
     </Dialog.Root>
   );
 
+  if (screen === "login") {
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onSampleLogin={handleSampleLogin}
+        onSignUp={() => setScreen("signup")}
+        onHome={goHome}
+      />
+    );
+  }
+
+  if (screen === "signup") {
+    return (
+      <SignupPage
+        onSignUp={async (credentials: SignupCredentials) => {
+          await signUp(credentials);
+        }}
+        onAuthenticated={completeAuthentication}
+        onLogin={() => setScreen("login")}
+        onHome={goHome}
+        isUsernameAvailable={isUsernameAvailable}
+        isEmailAvailable={isEmailAvailable}
+      />
+    );
+  }
+
+  if (screen === "profile" && user) {
+    return (
+      <ProfilePage
+        user={user}
+        onSave={async (changes: ProfileChanges) => {
+          await updateProfile(changes);
+        }}
+        onViewSavedColleges={() => openDirectory(true)}
+        onViewSavedCourses={() => setScreen("saved-courses")}
+        onLogout={logout}
+        onHome={goHome}
+      />
+    );
+  }
+
+  if (screen === "saved-courses" && user) {
+    return (
+      <SavedCoursesPage
+        courses={savedCourseNames}
+        onRemove={toggleSavedCourse}
+        onBrowse={browseSavedCourses}
+        onProfile={() => setScreen("profile")}
+      />
+    );
+  }
+
+  if ((screen === "profile" || screen === "saved-courses") && !user) {
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onSampleLogin={handleSampleLogin}
+        onSignUp={() => setScreen("signup")}
+        onHome={goHome}
+      />
+    );
+  }
+
   if (screen === "home") {
     return (
       <>
@@ -1328,7 +1580,7 @@ export function DiscoveryExperience() {
             </div>
           </section>
 
-          <TopStudyPlaces onExplore={() => requestHomeAction("colleges")} />
+          <CitySelector onSelect={selectStudyCity} />
           <FeaturedCollegesSection
             onCollegeSelect={(collegeId) => openDetails(collegeId, "directory")}
           />
@@ -1963,6 +2215,18 @@ export function DiscoveryExperience() {
                 </button>
               </span>
             )}
+            {selectedStudyCity && (
+              <span className="course-active-filter">
+                {selectedStudyCity}
+                <button
+                  type="button"
+                  aria-label={`Clear ${selectedStudyCity} filter`}
+                  onClick={() => setSelectedStudyCity(null)}
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </span>
+            )}
             <button
               type="button"
               className={`filter-saved-toggle ${savedOnly ? "active" : ""}`}
@@ -2009,23 +2273,38 @@ export function DiscoveryExperience() {
                     <nav className="course-drawer-list" aria-label="All courses">
                       {filteredCourseOptions.length > 0 ? (
                         filteredCourseOptions.map((course) => (
-                          <button
-                            type="button"
-                            key={course.name}
-                            onClick={() => {
-                              setSelectedDirectoryCourse(course.name);
-                              setSelectedCourseCity(null);
-                              setSelectedCourseProgram(null);
-                              setSearch("");
-                              setDirectoryLimit(9);
-                              setCourseDrawerView("categories");
-                              setCourseCitiesOpen(true);
-                              setCourseStreamsOpen(false);
-                            }}
-                          >
-                            <span>{course.name}</span>
-                            <ChevronRight size={19} aria-hidden="true" />
-                          </button>
+                          <div className="course-drawer-course-row" key={course.name}>
+                            <button
+                              type="button"
+                              className="course-drawer-course-select"
+                              onClick={() => {
+                                setSelectedDirectoryCourse(course.name);
+                                setSelectedCourseCity(null);
+                                setSelectedCourseProgram(null);
+                                setSearch("");
+                                setDirectoryLimit(9);
+                                setCourseDrawerView("categories");
+                                setCourseCitiesOpen(true);
+                                setCourseStreamsOpen(false);
+                              }}
+                            >
+                              <span>{course.name}</span>
+                              <ChevronRight size={19} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className={`course-drawer-course-save${savedCourseNames.includes(course.name) ? " saved" : ""}`}
+                              aria-label={`${savedCourseNames.includes(course.name) ? "Remove" : "Save"} ${course.name} ${savedCourseNames.includes(course.name) ? "from" : "to"} saved courses`}
+                              aria-pressed={savedCourseNames.includes(course.name)}
+                              onClick={() => toggleSavedCourse(course.name)}
+                            >
+                              <Heart
+                                size={17}
+                                fill={savedCourseNames.includes(course.name) ? "currentColor" : "none"}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
                         ))
                       ) : (
                         <p className="course-drawer-empty">No courses match your search.</p>

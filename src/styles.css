@@ -2533,7 +2533,7 @@ a.button-primary {
   flex: 1;
   overflow-y: auto;
 }
-.course-drawer-list button,
+.course-drawer-course-select,
 .course-category-item {
   width: 100%;
   min-height: 58px;
@@ -2551,14 +2551,40 @@ a.button-primary {
   text-align: left;
   cursor: pointer;
 }
-.course-drawer-list button:hover,
+.course-drawer-course-select:hover,
 .course-category-item:hover {
   background: color-mix(in oklab, var(--sage) 52%, white);
   color: var(--green);
 }
-.course-drawer-list button svg,
+.course-drawer-course-select svg,
 .course-category-item svg {
   flex: 0 0 auto;
+}
+.course-drawer-course-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid color-mix(in oklab, var(--line) 75%, transparent);
+}
+.course-drawer-course-row .course-drawer-course-select {
+  min-width: 0;
+  border-bottom: 0;
+}
+.course-drawer-course-row .course-drawer-course-save {
+  width: 52px;
+  min-width: 52px;
+  min-height: 58px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--white);
+  color: var(--muted-ink);
+  cursor: pointer;
+}
+.course-drawer-course-row .course-drawer-course-save:hover,
+.course-drawer-course-row .course-drawer-course-save.saved {
+  background: color-mix(in oklab, var(--sage) 52%, white);
+  color: var(--green);
 }
 .course-drawer-empty {
   margin: 0;
@@ -3931,7 +3957,18 @@ a.button-primary {
 .float-button.whatsapp {
   background: var(--whatsapp);
   color: var(--white);
-  width: 48px;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  padding: 0;
+  border-radius: 50%;
+}
+.float-button.whatsapp:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+.whatsapp-brand-icon {
+  display: block;
 }
 .connect-panel {
   width: min(300px, calc(100vw - 40px));
@@ -5079,7 +5116,9 @@ button.connect-row {
     min-width: 44px;
   }
   .float-button.whatsapp {
-    width: 44px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
   }
   .float-button.connect {
     padding: 0;
@@ -5371,130 +5410,6 @@ button.connect-row {
 }
 .home-how-section .grid > .home-premium-reveal:nth-child(4) {
   transition-delay: 0.32s;
-}
-.top-study-places {
-  width: min(100%, 1440px);
-  margin: 0 auto;
-  padding: 48px clamp(20px, 5vw, 72px) 52px;
-}
-.top-study-places-heading {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-.top-study-places-heading .eyebrow {
-  margin-bottom: 6px;
-}
-.top-study-places-heading h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
-}
-.study-place-controls {
-  display: flex;
-  gap: 8px;
-}
-.study-place-controls button {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--green);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-.study-place-controls button:hover {
-  background: var(--green);
-  color: var(--white);
-  transform: translateY(-2px);
-}
-.study-place-rail {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 2px 2px 12px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--green) 35%, transparent) transparent;
-}
-.study-place-card {
-  flex: 0 0 238px;
-  min-width: 0;
-  padding: 0 0 14px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--white);
-  color: var(--ink);
-  text-align: left;
-  scroll-snap-align: start;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(20, 38, 30, 0.045);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.study-place-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklab, var(--green) 42%, var(--line));
-  box-shadow: 0 14px 30px rgba(20, 38, 30, 0.12);
-}
-.study-place-image {
-  position: relative;
-  height: 142px;
-  display: block;
-  overflow: hidden;
-  background: var(--sage);
-}
-.study-place-image img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  transition: transform 0.5s cubic-bezier(.16,1,.3,1);
-}
-.study-place-card:hover .study-place-image img {
-  transform: scale(1.045);
-}
-.study-place-state {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 999px;
-  background: rgba(10, 28, 22, 0.72);
-  color: white;
-  font-size: 11px;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-}
-.study-place-city {
-  display: block;
-  margin: 13px 14px 2px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.study-place-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 14px;
-  color: var(--muted-ink);
-  font-size: 12px;
-  font-weight: 550;
-}
-.study-place-card:hover .study-place-link {
-  color: var(--green);
 }
 @supports (animation-timeline: view()) {
   .scroll-reveal {
