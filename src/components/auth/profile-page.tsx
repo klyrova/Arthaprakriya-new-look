@@ -25,7 +25,7 @@ export function ProfilePage({
   onHome,
 }: ProfilePageProps) {
   const [editing, setEditing] = useState(false);
-  const [username, setUsername] = useState(user.username);
+  const [fullName, setFullName] = useState(user.fullName || user.username);
   const [email, setEmail] = useState(user.email);
   const [phone, setPhone] = useState(user.phone);
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export function ProfilePage({
   const [notice, setNotice] = useState("");
 
   const cancelChanges = () => {
-    setUsername(user.username);
+    setFullName(user.fullName || user.username);
     setEmail(user.email);
     setPhone(user.phone);
     setError("");
@@ -45,12 +45,8 @@ export function ProfilePage({
     event.preventDefault();
     setError("");
     setNotice("");
-    if (!username.trim() || !email.trim()) {
-      setError("Username and email address are required.");
-      return;
-    }
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username.trim())) {
-      setError("Username must be 3–24 characters using letters, numbers, or underscores.");
+    if (!fullName.trim() || !email.trim()) {
+      setError("Full name and email address are required.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -60,7 +56,7 @@ export function ProfilePage({
 
     setBusy(true);
     try {
-      await onSave({ username: username.trim(), email: email.trim(), phone: phone.trim() });
+      await onSave({ fullName: fullName.trim(), email: email.trim(), phone: phone.trim() });
       setNotice("Profile changes saved for this demo session.");
       setEditing(false);
     } catch (saveError) {
@@ -127,13 +123,13 @@ export function ProfilePage({
 
           <form className="auth-form auth-profile-form" onSubmit={saveChanges}>
             <label className="auth-field">
-              <span>Username</span>
+              <span>Full name</span>
               <input
                 type="text"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
                 readOnly={!editing}
-                autoComplete="username"
+                autoComplete="name"
               />
             </label>
             <label className="auth-field">

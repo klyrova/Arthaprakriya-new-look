@@ -32,7 +32,7 @@ export function LoginPage({
     setError("");
     setNotice("");
     if (!identifier.trim() || !password) {
-      setError("Enter your username or email address and password.");
+      setError("Enter your email or mobile number and password.");
       return;
     }
 
@@ -63,41 +63,48 @@ export function LoginPage({
         <BrandLockup onClick={onHome} />
         <button type="button" className="auth-back-link" onClick={onHome}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Back to home
+          <span className="auth-home-desktop">Back to home</span>
+          <span className="auth-home-mobile">Home</span>
         </button>
       </header>
       <section className="auth-card" aria-labelledby="login-title">
         <div className="auth-card-heading">
-          <span className="auth-kicker">Welcome back</span>
-          <h1 id="login-title">Sign in to your account</h1>
-          <p>Continue your college discovery journey with Arthaprakriya Advisors.</p>
-        </div>
-
-        <div className="auth-demo-note" role="note">
-          <strong>Frontend demo authentication</strong>
-          <span>
-            This demo is not real account security or identity verification. Passwords are kept
-            only in memory and never saved to browser storage.
-          </span>
+          <span className="auth-kicker">Student portal</span>
+          <h1 id="login-title">Welcome back</h1>
+          <p>Sign in to access your saved colleges, match shortlist, and counsellor notes.</p>
         </div>
 
         <form className="auth-form" onSubmit={submit} noValidate>
           <label className="auth-field">
-            <span>Username or email address</span>
+            <span>Email or mobile number</span>
             <input
               type="text"
               name="identifier"
               autoComplete="username"
               value={identifier}
               onChange={(event) => setIdentifier(event.target.value)}
-              placeholder="Enter your username or email"
+              placeholder="Enter your email or mobile number"
               aria-invalid={Boolean(error)}
               required
             />
           </label>
 
           <div className="auth-field">
-            <label htmlFor="login-password">Password</label>
+            <div className="auth-field-title-row">
+              <label htmlFor="login-password">Password</label>
+              <button
+                type="button"
+                className="auth-text-link"
+                aria-label="Forgot password?"
+                onClick={() =>
+                  setNotice(
+                    "Password reset is not available in this frontend demo. Use Sample login or create an account.",
+                  )
+                }
+              >
+                Forgot?
+              </button>
+            </div>
             <span className="auth-password-wrap">
               <input
                 id="login-password"
@@ -118,20 +125,6 @@ export function LoginPage({
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </span>
-          </div>
-
-          <div className="auth-form-meta">
-            <button
-              type="button"
-              className="auth-text-link"
-              onClick={() =>
-                setNotice(
-                  "Password reset is not available in this frontend demo. Use Sample login or create an account.",
-                )
-              }
-            >
-              Forgot password?
-            </button>
           </div>
 
           {error && (
@@ -157,6 +150,9 @@ export function LoginPage({
               </>
             )}
           </button>
+          <div className="auth-alternative-divider">
+            <span>or continue with</span>
+          </div>
           <button
             type="button"
             className="auth-sample-login"
@@ -171,10 +167,22 @@ export function LoginPage({
         <p className="auth-switch">
           New to Arthaprakriya?{" "}
           <button type="button" className="auth-text-link" onClick={onSignUp}>
-            Create an account
+            Create a free account
           </button>
         </p>
       </section>
+      <p className="auth-page-disclosure" role="note">
+        Demo authentication only: passwords are temporary and no email or phone is verified.
+      </p>
+      <footer className="auth-page-footer">
+        <span className="auth-footer-desktop">
+          © {new Date().getFullYear()} Arthaprakriya Advisors LLP · Personal guidance for better
+          educational choices
+        </span>
+        <span className="auth-footer-mobile">
+          © {new Date().getFullYear()} Arthaprakriya Advisors LLP
+        </span>
+      </footer>
     </main>
   );
 }

@@ -19,14 +19,16 @@ describe("authentication pages", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Username or email address"), {
+    fireEvent.change(screen.getByLabelText("Email or mobile number"), {
       target: { value: "advisor@example.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "demo-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     await waitFor(() => expect(onLogin).toHaveBeenCalledWith("advisor@example.com", "demo-password"));
-    expect(screen.getByText("Frontend demo authentication")).toBeInTheDocument();
+    expect(
+      screen.getByText("Demo authentication only: passwords are temporary and no email or phone is verified."),
+    ).toBeInTheDocument();
   });
 
   it("runs sample login from the login page", async () => {
@@ -45,7 +47,7 @@ describe("authentication pages", () => {
     await waitFor(() => expect(onSampleLogin).toHaveBeenCalledOnce());
   });
 
-  it("rejects mismatched signup passwords before creating an account", () => {
+  it("submits student details for a new account", async () => {
     const onSignUp = vi.fn().mockResolvedValue(undefined);
     render(
       <SignupPage
@@ -53,24 +55,69 @@ describe("authentication pages", () => {
         onAuthenticated={noAction}
         onLogin={noAction}
         onHome={noAction}
-        isUsernameAvailable={() => true}
         isEmailAvailable={() => true}
+        isPhoneAvailable={() => true}
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "advisor_1" } });
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ananya Rao" },
+    });
+    fireEvent.change(screen.getByLabelText("Mobile / WhatsApp"), {
+      target: { value: "+91 98450 12345" },
+    });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "advisor@example.com" },
     });
-    fireEvent.change(screen.getByLabelText("Password"), {
+    fireEvent.change(screen.getByLabelText("Preferred region"), {
+      target: { value: "Bengaluru, Karnataka" },
+    });
+    fireEvent.change(screen.getByLabelText("Study area"), {
+      target: { value: "Engineering & Technology" },
+    });
+    fireEvent.change(screen.getByLabelText("Create password"), {
       target: { value: "DemoPassword123" },
     });
-    fireEvent.change(screen.getByLabelText("Confirm password"), {
-      target: { value: "different-password" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create student account" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Your passwords do not match.");
-    expect(onSignUp).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(onSignUp).toHaveBeenCalledWith({
+        fullName: "Ananya Rao",
+        phone: "+91 98450 12345",
+        email: "advisor@example.com",
+        region: "Bengaluru, Karnataka",
+        studyArea: "Engineering & Technology",
+        password: "DemoPassword123",
+      }),
+    );
+  });
+
+  it("rejects a phone number already in use", () => {
+    render(
+      <SignupPage
+        onSignUp={vi.fn()}
+        onAuthenticated={noAction}
+        onLogin={noAction}
+        onHome={noAction}
+        isEmailAvailable={() => true}
+        isPhoneAvailable={() => false}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ananya Rao" },
+    });
+    fireEvent.change(screen.getByLabelText("Mobile / WhatsApp"), {
+      target: { value: "+91 98450 12345" },
+    });
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "advisor@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Create password"), {
+      target: { value: "DemoPassword123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create student account" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("An account already uses that mobile number.");
   });
 });

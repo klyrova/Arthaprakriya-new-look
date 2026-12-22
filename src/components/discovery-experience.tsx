@@ -719,8 +719,8 @@ export function DiscoveryExperience() {
     signIn,
     signInSample,
     updateProfile,
-    isUsernameAvailable,
     isEmailAvailable,
+    isPhoneAvailable,
     signOut,
   } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
@@ -1111,6 +1111,11 @@ export function DiscoveryExperience() {
     ],
   );
 
+  const savedColleges = useMemo(
+    () => colleges.filter((college) => savedIds.includes(college.id)),
+    [savedIds],
+  );
+
   const comparedColleges = useMemo(
     () =>
       comparedIds
@@ -1144,7 +1149,7 @@ export function DiscoveryExperience() {
       <button
         type="button"
         className="header-profile-trigger"
-        aria-label={user ? `Open profile menu for ${user.username}` : "Open login and signup menu"}
+        aria-label={user ? `Open profile menu for ${user.fullName || user.username}` : "Open login and signup menu"}
         aria-haspopup="menu"
         aria-expanded={profileMenuOpen}
         onClick={() => setProfileMenuOpen((open) => !open)}
@@ -1152,14 +1157,14 @@ export function DiscoveryExperience() {
         <span className="header-profile-avatar" aria-hidden="true">
           <UserRound size={18} />
         </span>
-        {user && <span className="header-profile-name">{user.username}</span>}
+        {user && <span className="header-profile-name">{user.fullName || user.username}</span>}
       </button>
       {profileMenuOpen && (
         <div className="header-profile-dropdown" role="menu" aria-label="Account options">
           {user ? (
             <>
               <div className="header-profile-dropdown-heading">
-                <strong>{user.username}</strong>
+                <strong>{user.fullName || user.username}</strong>
                 <span>{user.email}</span>
               </div>
               <button
@@ -1514,8 +1519,8 @@ export function DiscoveryExperience() {
         onAuthenticated={completeAuthentication}
         onLogin={() => setScreen("login")}
         onHome={goHome}
-        isUsernameAvailable={isUsernameAvailable}
         isEmailAvailable={isEmailAvailable}
+        isPhoneAvailable={isPhoneAvailable}
       />
     );
   }
@@ -2209,6 +2214,220 @@ export function DiscoveryExperience() {
     const filteredCourseOptions = courseDirectoryItems.filter((course) =>
       course.name.toLowerCase().includes(courseDrawerSearch.trim().toLowerCase()),
     );
+
+    if (savedOnly) {
+      return (
+        <div className="page-shell saved-shortlist-page">
+          {renderStickyHeader()}
+          <main className="saved-shortlist-shell">
+            <section className="saved-shortlist-heading">
+              <div>
+                <p className="eyebrow">Your shortlist</p>
+                <h1>Saved colleges</h1>
+                <p>
+                  Compare tuition, study areas, and highlights side by side, then share them with
+                  your counsellor.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="button-secondary saved-shortlist-add"
+                onClick={() => {
+                  resetDirectoryFilters();
+                  setScreen("directory");
+                }}
+              >
+                <ArrowRight size={16} aria-hidden="true" />
+                Add more colleges
+              </button>
+            </section>
+
+            {savedColleges.length > 0 ? (
+              <>
+                <div className="saved-shortlist-table-wrap">
+                  <table className="saved-shortlist-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">College</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Study area</th>
+                        <th scope="col">Est. annual tuition</th>
+                        <th scope="col">Remove</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {savedColleges.map((college) => (
+                        <tr key={college.id}>
+                          <td>
+                            <button
+                              type="button"
+                              className="saved-shortlist-college"
+                              onClick={() => openDetails(college.id, "directory")}
+                            >
+                              {college.name}
+                            </button>
+                          </td>
+                          <td>{college.location}</td>
+                          <td>
+                            <span className="saved-shortlist-discipline">
+                              {college.discipline}
+                            </span>
+                          </td>
+                          <td>{college.fee}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="saved-shortlist-remove"
+                              aria-label={`Remove ${college.name}`}
+                              onClick={() => toggleSaved(college.id)}
+                            >
+                              <X size={14} aria-hidden="true" />
+                              Remove
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="saved-shortlist-cards">
+                  {savedColleges.map((college) => (
+                    <article className="saved-shortlist-card" key={college.id}>
+                      <div className="saved-shortlist-card-heading">
+                        <div>
+                          <button
+                            type="button"
+                            className="saved-shortlist-college"
+                            onClick={() => openDetails(college.id, "directory")}
+                          >
+                            {college.name}
+                          </button>
+                          <p>{college.location}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="saved-shortlist-remove-icon"
+                          aria-label={`Remove ${college.name}`}
+                          onClick={() => toggleSaved(college.id)}
+                        >
+                          <X size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="saved-shortlist-card-meta">
+                        <span className="saved-shortlist-discipline">
+                          {college.discipline}
+                        </span>
+                        <strong>{college.fee}</strong>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="saved-shortlist-empty">
+                <span aria-hidden="true">
+                  <Heart size={22} />
+                </span>
+                <h2>Your shortlist is ready to grow</h2>
+                <p>Save a college to compare its location, study area, and estimated tuition here.</p>
+                <button
+                  type="button"
+                  className="button-primary"
+                  onClick={() => {
+                    resetDirectoryFilters();
+                    setScreen("directory");
+                  }}
+                >
+                  Explore colleges <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {savedColleges.length > 0 && (
+              <section className="saved-shortlist-next" aria-labelledby="saved-shortlist-next-title">
+                <div>
+                  <p className="saved-shortlist-kicker">Next step</p>
+                  <h2 id="saved-shortlist-next-title">Ready to review your shortlist with an advisor?</h2>
+                  <p>
+                    Get clear guidance on course fit, fees, and the next steps for your preferred
+                    colleges.
+                  </p>
+                </div>
+                <div className="saved-shortlist-actions">
+                  <button
+                    type="button"
+                    className="saved-shortlist-chat"
+                    onClick={() => talkToAdvisor()}
+                  >
+                    Talk with an advisor <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="saved-shortlist-call"
+                    onClick={() => openDirectory(false)}
+                  >
+                    Explore more colleges <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </section>
+            )}
+          </main>
+
+          <footer className="site-footer saved-shortlist-footer">
+            <div className="site-footer-main">
+              <section className="site-footer-contact" aria-labelledby="saved-footer-contact-title">
+                <p className="site-footer-kicker">We are here to help</p>
+                <h2 id="saved-footer-contact-title">How to reach us</h2>
+                <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+                  {CONTACT_EMAIL}
+                </a>
+                <p className="site-footer-note">
+                  Talk with our team for personal guidance on courses, colleges, and admissions.
+                </p>
+              </section>
+              <nav className="site-footer-links" aria-label="Footer navigation">
+                <h3>Important links</h3>
+                <button type="button" onClick={goHome}>Home</button>
+                <button type="button" onClick={() => startQuiz(false)}>Find your matches</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDirectoryFilters();
+                    setScreen("directory");
+                  }}
+                >
+                  Explore colleges
+                </button>
+                <button type="button" onClick={() => talkToAdvisor()}>Free counselling</button>
+              </nav>
+              <div
+                className="site-footer-map"
+                role="img"
+                aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai"
+              >
+                <div className="site-footer-map-grid" aria-hidden="true" />
+                <div className="site-footer-map-card">
+                  <span className="site-footer-map-pin"><MapPin size={18} /></span>
+                  <span>
+                    <strong>Personal guidance across our supported regions</strong>
+                    <small>Andhra Pradesh · Bengaluru · Chennai</small>
+                  </span>
+                </div>
+                <div className="site-footer-map-route" aria-hidden="true" />
+                <div className="site-footer-map-caption">
+                  <span>ARTHAPRAKRIYA ADVISORS</span>
+                  <strong>Guidance that moves you forward.</strong>
+                </div>
+              </div>
+            </div>
+            <div className="site-footer-bottom">
+              <span>© {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.</span>
+              <span>Personal guidance for better educational choices</span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
 
     return (
       <div className={`page-shell ${comparedColleges.length ? "has-compare-tray" : ""}`}>

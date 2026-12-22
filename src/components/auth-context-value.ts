@@ -15,6 +15,7 @@ export type AuthContextValue = {
   updateProfile: (changes: ProfileChanges) => Promise<AuthUser>;
   isUsernameAvailable: (username: string, exceptUserId?: string) => boolean;
   isEmailAvailable: (email: string, exceptUserId?: string) => boolean;
+  isPhoneAvailable: (phone: string, exceptUserId?: string) => boolean;
   signOut: () => void;
 };
 

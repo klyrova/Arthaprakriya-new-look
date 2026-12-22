@@ -14,7 +14,10 @@ function isAuthUser(value: unknown): value is AuthUser {
     "phone" in value &&
     typeof value.phone === "string" &&
     "createdAt" in value &&
-    typeof value.createdAt === "string"
+    typeof value.createdAt === "string" &&
+    (!("fullName" in value) || typeof value.fullName === "string") &&
+    (!("region" in value) || typeof value.region === "string") &&
+    (!("studyArea" in value) || typeof value.studyArea === "string")
   );
 }
 
@@ -25,7 +28,14 @@ export function readDemoProfile(): AuthUser | null {
 
   try {
     const profile: unknown = JSON.parse(savedProfile);
-    if (isAuthUser(profile)) return profile;
+    if (isAuthUser(profile)) {
+      return {
+        ...profile,
+        fullName: profile.fullName || profile.username,
+        region: profile.region || "",
+        studyArea: profile.studyArea || "",
+      };
+    }
     window.sessionStorage.removeItem(SESSION_PROFILE_KEY);
     console.warn("Discarded an invalid temporary profile session.");
     return null;

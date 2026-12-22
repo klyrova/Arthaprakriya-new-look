@@ -4,6 +4,7 @@ import "@/components/auth/auth.css";
 import { AuthContext } from "@/components/auth-context-value";
 import {
   isEmailAvailable,
+  isPhoneAvailable,
   isUsernameAvailable,
   loginDemoAccount,
   loginSampleAccount,
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updateProfile,
         isUsernameAvailable,
         isEmailAvailable,
+        isPhoneAvailable,
         signOut,
       }}
     >

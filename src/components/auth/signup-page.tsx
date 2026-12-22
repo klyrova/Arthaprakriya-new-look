@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { BrandLockup } from "@/components/brand-lockup";
+import { courseOptionsByStream, supportedRegionOptions } from "@/lib/colleges";
 import type { SignupCredentials } from "@/lib/auth-service";
 
 type SignupPageProps = {
@@ -9,12 +10,20 @@ type SignupPageProps = {
   onAuthenticated: () => void;
   onLogin: () => void;
   onHome: () => void;
-  isUsernameAvailable: (username: string) => boolean;
   isEmailAvailable: (email: string) => boolean;
+  isPhoneAvailable: (phone: string) => boolean;
 };
 
 function messageFrom(error: unknown) {
   return error instanceof Error ? error.message : "Unable to create your account. Please try again.";
+}
+
+const studyAreaOptions = Object.keys(courseOptionsByStream);
+
+function regionLabel(region: string) {
+  if (region === "Bengaluru, Karnataka") return "Bengaluru (Karnataka)";
+  if (region === "Chennai, Tamil Nadu") return "Chennai (Tamil Nadu)";
+  return region;
 }
 
 export function SignupPage({
@@ -22,70 +31,99 @@ export function SignupPage({
   onAuthenticated,
   onLogin,
   onHome,
-  isUsernameAvailable,
   isEmailAvailable,
+  isPhoneAvailable,
 }: SignupPageProps) {
-  const [username, setUsername] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [region, setRegion] = useState("Bengaluru, Karnataka");
+  const [studyArea, setStudyArea] = useState("Engineering & Technology");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [usernameNotice, setUsernameNotice] = useState("");
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState<
+    "fullName" | "phone" | "email" | "region" | "studyArea" | "password" | null
+  >(null);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
-
-  const checkUsername = () => {
-    const trimmedUsername = username.trim();
-    if (trimmedUsername.length < 3) {
-      setUsernameNotice("");
-      return;
-    }
-    setUsernameNotice(
-      isUsernameAvailable(trimmedUsername)
-        ? "Username is available."
-        : "That username is already in use.",
-    );
-  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
+    setInvalidField(null);
 
-    if (!username.trim() || !email.trim() || !password || !confirmPassword) {
-      setError("Complete all fields to create your account.");
+    if (!fullName.trim()) {
+      setInvalidField("fullName");
+      setError("Enter your full name.");
       return;
     }
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username.trim())) {
-      setError("Username must be 3–24 characters using letters, numbers, or underscores.");
+    if (!phone.trim()) {
+      setInvalidField("phone");
+      setError("Enter your mobile or WhatsApp number.");
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (
+      !/^\+?[\d\s().-]+$/.test(phone.trim()) ||
+      phoneDigits.length < 8 ||
+      phoneDigits.length > 15
+    ) {
+      setInvalidField("phone");
+      setError("Enter a valid mobile number with 8–15 digits.");
+      return;
+    }
+    if (!email.trim()) {
+      setInvalidField("email");
+      setError("Enter your email address.");
+      return;
+    }
+    if (!region) {
+      setInvalidField("region");
+      setError("Choose your preferred region.");
+      return;
+    }
+    if (!studyArea) {
+      setInvalidField("studyArea");
+      setError("Choose a study area.");
+      return;
+    }
+    if (!password) {
+      setInvalidField("password");
+      setError("Create a password.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setInvalidField("email");
       setError("Enter a valid email address.");
       return;
     }
-    if (!isUsernameAvailable(username.trim())) {
-      setUsernameNotice("That username is already in use.");
-      setError("Choose a different username.");
-      return;
-    }
     if (!isEmailAvailable(email.trim())) {
+      setInvalidField("email");
       setError("An account already uses that email address.");
       return;
     }
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setError("Use at least 8 characters and include at least one letter and one number.");
+    if (!isPhoneAvailable(phone)) {
+      setInvalidField("phone");
+      setError("An account already uses that mobile number.");
       return;
     }
-    if (password !== confirmPassword) {
-      setError("Your passwords do not match.");
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setInvalidField("password");
+      setError("Use at least 8 characters and include at least one letter and one number.");
       return;
     }
 
     setBusy(true);
     try {
-      await onSignUp({ username: username.trim(), email: email.trim(), password });
+      await onSignUp({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim().toLowerCase(),
+        region,
+        studyArea: window.innerWidth <= 620 ? "" : studyArea,
+        password,
+      });
       setSuccess(true);
       window.setTimeout(onAuthenticated, 700);
     } catch (signupError) {
@@ -100,22 +138,26 @@ export function SignupPage({
         <BrandLockup onClick={onHome} />
         <button type="button" className="auth-back-link" onClick={onHome}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Back to home
+          <span className="auth-home-desktop">Back to home</span>
+          <span className="auth-home-mobile">Home</span>
         </button>
       </header>
-      <section className="auth-card" aria-labelledby="signup-title">
+      <section className="auth-card auth-card-signup" aria-labelledby="signup-title">
         <div className="auth-card-heading">
-          <span className="auth-kicker">Start your journey</span>
-          <h1 id="signup-title">Create your account</h1>
-          <p>Save your shortlist and get a more personal college discovery experience.</p>
-        </div>
-
-        <div className="auth-demo-note" role="note">
-          <strong>Temporary frontend demo</strong>
-          <span>
-            This is not real account security or email verification. Your password is kept only in
-            memory and is never written to browser storage.
-          </span>
+          <span className="auth-kicker">Free student account</span>
+          <h1 id="signup-title">
+            <span className="auth-signup-title-desktop">Create your shortlist account</span>
+            <span className="auth-signup-title-mobile">Create your account</span>
+          </h1>
+          <p>
+            <span className="auth-signup-copy-desktop">
+              Save college comparisons, track admission deadlines, and connect with your regional
+              counsellor.
+            </span>
+            <span className="auth-signup-copy-mobile">
+              Save colleges, compare tuition, and connect with your regional advisor.
+            </span>
+          </p>
         </div>
 
         {success ? (
@@ -125,36 +167,37 @@ export function SignupPage({
             <span>Signing you in and returning you to your page…</span>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={submit} noValidate>
+          <form className="auth-form auth-signup-form" onSubmit={submit} noValidate>
             <label className="auth-field">
-              <span>Username</span>
+              <span>Full name</span>
               <input
                 type="text"
-                name="username"
-                autoComplete="username"
-                value={username}
-                onChange={(event) => {
-                  setUsername(event.target.value);
-                  setUsernameNotice("");
-                }}
-                onBlur={checkUsername}
-                placeholder="Choose a username"
-                aria-invalid={Boolean(error && !username.trim())}
+                name="name"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder="Your full name"
+                aria-invalid={invalidField === "fullName"}
                 required
               />
-              {usernameNotice && (
-                <small
-                  className={
-                    usernameNotice.startsWith("Username is") ? "auth-field-success" : "auth-field-error"
-                  }
-                  role="status"
-                >
-                  {usernameNotice}
-                </small>
-              )}
             </label>
 
             <label className="auth-field">
+              <span>Mobile / WhatsApp</span>
+              <input
+                type="tel"
+                name="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="+91 98450 12345"
+                aria-invalid={invalidField === "phone"}
+                required
+              />
+            </label>
+
+            <label className="auth-field auth-signup-wide">
               <span>Email address</span>
               <input
                 type="email"
@@ -163,13 +206,47 @@ export function SignupPage({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                aria-invalid={Boolean(error && !email.trim())}
+                aria-invalid={invalidField === "email"}
                 required
               />
             </label>
 
-            <div className="auth-field">
-              <label htmlFor="signup-password">Password</label>
+            <label className="auth-field">
+              <span>Preferred region</span>
+              <select
+                name="region"
+                value={region}
+                onChange={(event) => setRegion(event.target.value)}
+                aria-invalid={invalidField === "region"}
+                required
+              >
+                {supportedRegionOptions.map((option) => (
+                  <option value={option} key={option}>
+                    {regionLabel(option)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="auth-field auth-study-area-field">
+              <span>Study area</span>
+              <select
+                name="study-area"
+                value={studyArea}
+                onChange={(event) => setStudyArea(event.target.value)}
+                aria-invalid={invalidField === "studyArea"}
+                required
+              >
+                {studyAreaOptions.map((option) => (
+                  <option value={option} key={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="auth-field auth-signup-wide">
+              <label htmlFor="signup-password">Create password</label>
               <span className="auth-password-wrap">
                 <input
                   id="signup-password"
@@ -178,7 +255,8 @@ export function SignupPage({
                   autoComplete="new-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="At least 8 characters"
+                  placeholder="Minimum 8 characters"
+                  aria-invalid={invalidField === "password"}
                   required
                 />
                 <button
@@ -190,40 +268,19 @@ export function SignupPage({
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </span>
-              <small className="auth-field-hint">Use at least 8 characters, including a letter and a number.</small>
-            </div>
-
-            <div className="auth-field">
-              <label htmlFor="signup-confirm-password">Confirm password</label>
-              <span className="auth-password-wrap">
-                <input
-                  id="signup-confirm-password"
-                  type={showConfirmPassword ? "text" : "password"}
-                  name="confirm-password"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
-                  placeholder="Enter your password again"
-                  required
-                />
-                <button
-                  type="button"
-                  className="auth-password-toggle"
-                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                  onClick={() => setShowConfirmPassword((visible) => !visible)}
-                >
-                  {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </span>
             </div>
 
             {error && (
-              <p className="auth-message auth-message-error" role="alert">
+              <p className="auth-message auth-message-error auth-signup-wide" role="alert">
                 {error}
               </p>
             )}
 
-            <button type="submit" className="auth-submit" disabled={busy}>
+            <button
+              type="submit"
+              className="auth-submit auth-signup-wide"
+              disabled={busy}
+            >
               {busy ? (
                 <>
                   <span className="auth-spinner" aria-hidden="true" />
@@ -231,7 +288,7 @@ export function SignupPage({
                 </>
               ) : (
                 <>
-                  Create account <ArrowRight size={17} aria-hidden="true" />
+                  Create student account <ArrowRight size={17} aria-hidden="true" />
                 </>
               )}
             </button>
@@ -245,6 +302,18 @@ export function SignupPage({
           </button>
         </p>
       </section>
+      <p className="auth-page-disclosure" role="note">
+        Demo account only: details are not verified and stay in this browser session.
+      </p>
+      <footer className="auth-page-footer">
+        <span className="auth-footer-desktop">
+          © {new Date().getFullYear()} Arthaprakriya Advisors LLP · Personal guidance for better
+          educational choices
+        </span>
+        <span className="auth-footer-mobile">
+          © {new Date().getFullYear()} Arthaprakriya Advisors LLP
+        </span>
+      </footer>
     </main>
   );
 }
