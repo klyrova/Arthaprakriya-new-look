@@ -790,6 +790,7 @@ export function DiscoveryExperience() {
   const [courseCitiesOpen, setCourseCitiesOpen] = useState(true);
   const [courseStreamsOpen, setCourseStreamsOpen] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [directoryDiscipline, setDirectoryDiscipline] = useState<string>("All study areas");
   const [directoryLimit, setDirectoryLimit] = useState(9);
   const [loadingLine, setLoadingLine] = useState(0);
   const [loadingProgress, setLoadingProgress] = useState(0);
@@ -1197,6 +1198,7 @@ export function DiscoveryExperience() {
     setSelectedDirectoryCourse(null);
     setSelectedCourseCity(null);
     setSelectedCourseProgram(null);
+    setDirectoryDiscipline("All study areas");
     setSavedOnly(false);
     setDirectoryLimit(9);
   };
@@ -1237,13 +1239,19 @@ export function DiscoveryExperience() {
         const matchesCity = !selectedCourseCity || college.city === selectedCourseCity;
         const matchesProgram = !selectedCourseProgram || college.course === selectedCourseProgram;
         const matchesSaved = !savedOnly || savedIds.includes(college.id);
+        const matchesDiscipline =
+          directoryDiscipline === "All study areas" ||
+          college.discipline === directoryDiscipline ||
+          (directoryDiscipline === "Arts & Humanities" &&
+            college.discipline.includes("Arts"));
         return (
           matchesSearch &&
           matchesCourse &&
           matchesStudyCity &&
           matchesCity &&
           matchesProgram &&
-          matchesSaved
+          matchesSaved &&
+          matchesDiscipline
         );
       }),
     [
@@ -1254,6 +1262,7 @@ export function DiscoveryExperience() {
       selectedCourseProgram,
       savedOnly,
       savedIds,
+      directoryDiscipline,
     ],
   );
 
@@ -2378,11 +2387,11 @@ export function DiscoveryExperience() {
             <small>Advisors LLP</small>
           </span>
         </div>
+        <p className="loading-badge">
+          <GraduationCap size={14} aria-hidden="true" />
+          Building your shortlist
+        </p>
         <div className="loading-center">
-          <p className="loading-badge">
-            <GraduationCap size={16} aria-hidden="true" />
-            Building your shortlist
-          </p>
           <h1>
             Finding your
             <br />
@@ -2391,24 +2400,9 @@ export function DiscoveryExperience() {
           <p>Comparing your goals, budget, and preferred locations.</p>
           <div className="orbit" aria-hidden="true">
             <span className="orbit-spinner" />
-            <img src={loadingButterflyLogo} alt="" />
-          </div>
-          <div className="loading-progress-card">
-            <div
-              className="loading-progress"
-              role="progressbar"
-              aria-label="Finding colleges that fit"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={loadingProgress}
-            >
-              <i style={{ width: `${loadingProgress}%` }} />
-            </div>
-            <div className="loading-progress-label">
-              <span className="loading-message" role="status" aria-live="polite">
-                {loadMessages[loadingLine]}
-              </span>
-              <span className="loading-percentage">{loadingProgress}%</span>
+            <div className="orbit-content">
+              <strong>{loadingProgress}%</strong>
+              <small>{loadMessages[loadingLine]}</small>
             </div>
           </div>
         </div>
@@ -2934,78 +2928,6 @@ export function DiscoveryExperience() {
       <div className={`page-shell ${comparedColleges.length ? "has-compare-tray" : ""}`}>
         {renderStickyHeader()}
         <main className="directory-shell">
-          <div className="directory-tools">
-            <label className="search-field">
-              <Search size={17} />
-              <input
-                ref={searchInputRef}
-                aria-label="Search colleges or courses"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search colleges, courses, or cities"
-              />
-              <kbd>⌘K</kbd>
-            </label>
-            <button
-              type="button"
-              className="course-picker-trigger"
-              aria-label={
-                selectedDirectoryCourse
-                  ? `All courses. Current filter: ${selectedDirectoryCourse}`
-                  : "All courses"
-              }
-              onClick={() => {
-                setCourseDrawerView(selectedDirectoryCourse ? "categories" : "courses");
-                setCourseDrawerOpen(true);
-              }}
-            >
-              <GraduationCap size={18} aria-hidden="true" />
-              <span>All Courses</span>
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-            {selectedDirectoryCourse && (
-              <span className="course-active-filter">
-                {selectedDirectoryCourse}
-                {selectedCourseCity ? ` · ${selectedCourseCity}` : ""}
-                <button
-                  type="button"
-                  aria-label="Clear course filter"
-                  onClick={() => {
-                    setSelectedDirectoryCourse(null);
-                    setSelectedCourseCity(null);
-                    setSelectedCourseProgram(null);
-                  }}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </span>
-            )}
-            {selectedStudyCity && (
-              <span className="course-active-filter">
-                {selectedStudyCity}
-                <button
-                  type="button"
-                  aria-label={`Clear ${selectedStudyCity} filter`}
-                  onClick={() => setSelectedStudyCity(null)}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </span>
-            )}
-            <button
-              type="button"
-              className={`filter-saved-toggle ${savedOnly ? "active" : ""}`}
-              aria-pressed={savedOnly}
-              onClick={() => setSavedOnly((value) => !value)}
-            >
-              <Heart size={14} fill={savedOnly ? "currentColor" : "none"} />
-              <span>Saved{savedIds.length > 0 ? ` (${savedIds.length})` : ""}</span>
-            </button>
-            <span className="directory-count">
-              {visibleColleges.length} {visibleColleges.length === 1 ? "college" : "colleges"}
-            </span>
-          </div>
-
           <Dialog.Root open={courseDrawerOpen} onOpenChange={setCourseDrawerOpen}>
             <Dialog.Portal>
               <Dialog.Overlay className="course-drawer-overlay" />
@@ -3208,17 +3130,109 @@ export function DiscoveryExperience() {
           </Dialog.Root>
 
           <section className="directory-heading">
-            <p className="eyebrow">Explore at your own pace</p>
-            <h1>
-              Find a place to
-              <br />
-              <em>call your own.</em>
-            </h1>
-            <p>
-              Search and filter institutions by city, study area, or your saved shortlist to compare
-              programmes and tuition.
-            </p>
+            <p className="eyebrow">Verified profiles</p>
+            <h1>Explore colleges</h1>
           </section>
+
+          <div className="directory-tools">
+            <label className="search-field">
+              <Search size={17} />
+              <input
+                ref={searchInputRef}
+                aria-label="Search colleges or courses"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search college or city..."
+              />
+              <kbd>⌘K</kbd>
+            </label>
+            <button
+              type="button"
+              className="course-picker-trigger"
+              aria-label={selectedDirectoryCourse ? `All courses. Current filter: ${selectedDirectoryCourse}` : "All courses"}
+              onClick={() => {
+                setCourseDrawerView(selectedDirectoryCourse ? "categories" : "courses");
+                setCourseDrawerOpen(true);
+              }}
+            >
+              <GraduationCap size={18} aria-hidden="true" />
+              <span>All Courses</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+            {selectedDirectoryCourse && (
+              <span className="course-active-filter">
+                {selectedDirectoryCourse}
+                {selectedCourseCity ? ` · ${selectedCourseCity}` : ""}
+                <button type="button" aria-label="Clear course filter" onClick={() => {
+                  setSelectedDirectoryCourse(null);
+                  setSelectedCourseCity(null);
+                  setSelectedCourseProgram(null);
+                }}>
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </span>
+            )}
+            {selectedStudyCity && (
+              <span className="course-active-filter">
+                {selectedStudyCity}
+                <button type="button" aria-label={`Clear ${selectedStudyCity} filter`} onClick={() => setSelectedStudyCity(null)}>
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </span>
+            )}
+            <button
+              type="button"
+              className={`filter-saved-toggle ${savedOnly ? "active" : ""}`}
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((value) => !value)}
+            >
+              <Heart size={14} fill={savedOnly ? "currentColor" : "none"} />
+              <span>Saved{savedIds.length > 0 ? ` (${savedIds.length})` : ""}</span>
+            </button>
+            <span className="directory-count">
+              {visibleColleges.length} {visibleColleges.length === 1 ? "college" : "colleges"}
+            </span>
+          </div>
+
+          <div className="directory-filter-bar">
+            <div className="directory-discipline-pills" aria-label="Filter colleges by study area">
+              {[
+                "All study areas",
+                "Engineering & Technology",
+                "Medical & Health Sciences",
+                "Arts & Humanities",
+              ].map((discipline) => (
+                <button
+                  type="button"
+                  key={discipline}
+                  className={directoryDiscipline === discipline ? "active" : ""}
+                  aria-pressed={directoryDiscipline === discipline}
+                  onClick={() => setDirectoryDiscipline(discipline)}
+                >
+                  {discipline === "All study areas"
+                    ? "All study areas"
+                    : discipline === "Engineering & Technology"
+                      ? "Engineering & Technology"
+                      : discipline === "Medical & Health Sciences"
+                        ? "Medical & Health Sciences"
+                        : "Arts & Humanities"}
+                </button>
+              ))}
+            </div>
+            <label className="directory-region-filter">
+              <span className="sr-only">Region</span>
+              <select
+                value={selectedStudyCity ?? ""}
+                onChange={(event) => setSelectedStudyCity((event.target.value || null) as SupportedCity | null)}
+              >
+                <option value="">All regions</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Bengaluru (Karnataka)">Bengaluru (Karnataka)</option>
+                <option value="Chennai (Tamil Nadu)">Chennai (Tamil Nadu)</option>
+              </select>
+              <ChevronDown size={15} aria-hidden="true" />
+            </label>
+          </div>
 
           <section className="directory-list directory-college-grid">
             {visibleColleges.length === 0 ? (
@@ -3273,6 +3287,16 @@ export function DiscoveryExperience() {
                       </button>
                     </div>
                     <div className="directory-card-content">
+                      <h2>
+                        <button
+                          type="button"
+                          className="directory-card-title"
+                          onClick={() => openDetails(college.id, "directory")}
+                        >
+                          {college.name}
+                        </button>
+                      </h2>
+                      <p className="directory-card-location">{college.location}</p>
                       <p className="directory-card-discipline">{college.discipline}</p>
                       <h3>{college.course}</h3>
                       <div className="directory-card-facts">
@@ -3285,6 +3309,15 @@ export function DiscoveryExperience() {
                           <strong className="directory-card-rank">Pending admin data</strong>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        className={`directory-card-save ${isSaved ? "saved" : ""}`}
+                        aria-pressed={isSaved}
+                        onClick={() => toggleSaved(college.id)}
+                      >
+                        <Heart size={15} fill={isSaved ? "currentColor" : "none"} />
+                        {isSaved ? "Saved" : "Save"}
+                      </button>
                       <button
                         type="button"
                         className="directory-card-action"
@@ -3494,6 +3527,31 @@ export function DiscoveryExperience() {
               <small>{college.highlights.join(" · ")}</small>
             </div>
           </div>
+          <aside className="detail-advisor-card" aria-label="Regional college advisor">
+            <p>{college.city} advisor</p>
+            <div className="detail-advisor-person">
+              <img src={counsellors[0].image} alt="" />
+              <div>
+                <strong>{counsellors[0].name}</strong>
+                <span>{counsellors[0].state} · Regional advisor</span>
+              </div>
+            </div>
+            <p className="detail-advisor-copy">
+              Get expert 2027 admission guidance for supported regions and colleges.
+            </p>
+            <a
+              className="detail-advisor-whatsapp"
+              href={`https://wa.me/91${counsellors[0].phone}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Phone size={15} />
+              Ask {counsellors[0].name} on WhatsApp
+            </a>
+            <button type="button" onClick={() => talkToAdvisor(college.name, college.city)}>
+              Request a free call
+            </button>
+          </aside>
         </section>
 
         <p className="detail-disclaimer">
