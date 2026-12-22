@@ -791,6 +791,39 @@
   }
 }
 
+@media (min-width: 900px) {
+  .auth-profile-page .auth-profile-card {
+    width: min(100%, 1120px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.95fr);
+    column-gap: 36px;
+    align-content: start;
+  }
+
+  .auth-profile-page .auth-profile-heading,
+  .auth-profile-page .auth-profile-note {
+    grid-column: 1 / -1;
+  }
+
+  .auth-profile-page .auth-account-section {
+    grid-column: 1;
+  }
+
+  .auth-profile-page .auth-profile-shortcuts {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: 1fr;
+    align-content: start;
+    margin-top: 0;
+  }
+
+  .auth-profile-page .auth-logout-link {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 16px;
+  }
+}
+
 .auth-card {
   animation: auth-card-enter 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
