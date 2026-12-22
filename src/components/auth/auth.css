@@ -619,16 +619,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 999px;
-  background: #fff;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
 }
 
-.header-profile-trigger:hover,
-.header-profile-trigger[aria-expanded="true"] {
-  border-color: var(--green);
+.header-profile-trigger.has-profile-name {
+  width: auto;
+}
+
+.header-profile-trigger:hover .header-profile-avatar,
+.header-profile-trigger[aria-expanded="true"] .header-profile-avatar {
+  border-color: rgba(31, 74, 58, 0.55);
+  background: #e2ebe2;
+  box-shadow: 0 0 0 3px rgba(31, 74, 58, 0.12), 0 0 16px rgba(31, 74, 58, 0.24);
 }
 
 .header-profile-trigger:focus-visible {
@@ -639,11 +645,18 @@
 .header-profile-avatar {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
+  border: 1px solid rgba(31, 74, 58, 0.32);
   border-radius: 50%;
   background: #edf2eb;
   color: var(--green);
+  box-shadow: 0 0 0 3px rgba(31, 74, 58, 0.08), 0 0 12px rgba(31, 74, 58, 0.18);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .header-profile-name {
@@ -1166,18 +1179,14 @@
   top: 50%;
   left: 50%;
   box-sizing: border-box;
-  width: min(calc(100vw - 24px), 520px);
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
-  padding: 38px 0 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  width: min(calc(100vw - 24px), 448px);
   transform: translate(-50%, -50%);
-  border: 1px solid rgba(31, 74, 58, 0.12);
-  border-radius: 20px;
   outline: none;
-  background: var(--paper);
-  box-shadow: 0 28px 90px rgba(8, 20, 14, 0.32);
+  background: transparent;
+}
+
+.auth-dialog-content[data-mode="signup"] {
+  width: min(calc(100vw - 24px), 384px);
 }
 
 .auth-dialog-content .auth-page {
@@ -1194,12 +1203,16 @@
 }
 
 .auth-dialog-content .auth-card {
-  width: min(calc(100% - 32px), 448px);
+  width: 100%;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0 auto;
 }
 
 .auth-dialog-content .auth-card-signup {
-  width: min(calc(100% - 32px), 384px);
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -1235,18 +1248,17 @@
 }
 
 @media (max-width: 620px) {
-  .auth-dialog-content {
-    padding: 34px 0 14px;
-    border-radius: 16px;
-  }
-
   .auth-dialog-content .auth-card,
   .auth-dialog-content .auth-card-signup {
-    width: calc(100% - 24px);
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .header-profile-avatar {
+    transition: none;
+  }
+
   .auth-dialog-content {
     transform: translate(-50%, -50%) !important;
   }

@@ -7125,11 +7125,6 @@ body:has(.auth-page) .float-dock {
     height: 2px;
   }
 
-  .header-profile-trigger {
-    border-color: #e2e7e1;
-    border-radius: 999px;
-    background: #fff;
-  }
 }
 
 .butterfly-logo-image {

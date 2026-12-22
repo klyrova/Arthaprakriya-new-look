@@ -1163,7 +1163,7 @@ export function DiscoveryExperience() {
     <div className="header-profile-menu" ref={profileMenuRef}>
       <button
         type="button"
-        className="header-profile-trigger"
+        className={`header-profile-trigger${user ? " has-profile-name" : ""}`}
         aria-label={user ? `Open profile menu for ${user.fullName || user.username}` : "Open login and signup menu"}
         aria-haspopup="menu"
         aria-expanded={profileMenuOpen}
@@ -1415,7 +1415,7 @@ export function DiscoveryExperience() {
         >
           <Dialog.Portal>
             <Dialog.Overlay className="auth-dialog-overlay" />
-            <Dialog.Content className="auth-dialog-content">
+            <Dialog.Content className="auth-dialog-content" data-mode={authDialogMode}>
               <Dialog.Title className="sr-only">
                 {authDialogMode === "signup" ? "Create a student account" : "Student sign in"}
               </Dialog.Title>
