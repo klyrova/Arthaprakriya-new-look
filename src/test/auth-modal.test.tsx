@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "@/components/auth-context";
 import { DiscoveryExperience } from "@/components/discovery-experience";
@@ -11,14 +11,21 @@ class TestObserver {
 }
 
 describe("student authentication dialog", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
   afterEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     vi.unstubAllGlobals();
   });
 
   it("opens over the current page, switches forms, and closes without navigating away", async () => {
     vi.stubGlobal("IntersectionObserver", TestObserver);
     vi.stubGlobal("ResizeObserver", TestObserver);
+    window.history.pushState(null, "", "/");
 
     const { container } = render(
       <AuthProvider>
@@ -44,5 +51,29 @@ describe("student authentication dialog", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Sample login" }));
     await waitFor(() => expect(container.querySelector(".quiz-shell")).toBeInTheDocument());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    window.history.back();
+    await waitFor(() => expect(container.querySelector(".home-hero-section")).toBeInTheDocument());
+  });
+
+  it("opens the account menu after header login without expanding the navigation trigger", async () => {
+    vi.stubGlobal("IntersectionObserver", TestObserver);
+    vi.stubGlobal("ResizeObserver", TestObserver);
+    window.history.pushState(null, "", "/");
+
+    const { container } = render(
+      <AuthProvider>
+        <DiscoveryExperience />
+      </AuthProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Open login and signup menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Login" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sample login" }));
+
+    expect(await screen.findByRole("menu", { name: "Account options" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "My Profile" })).toBeInTheDocument();
+    expect(container.querySelector(".header-profile-name")).not.toBeInTheDocument();
+    expect(container.querySelector(".header-profile-trigger")).not.toHaveClass("has-profile-name");
   });
 });

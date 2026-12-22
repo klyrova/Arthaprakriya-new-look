@@ -89,6 +89,58 @@ type CourseDirectoryItem = {
   disciplines: string[];
 };
 
+type ScreenHistoryState = {
+  screen: Screen;
+  step: number;
+  savedOnly: boolean;
+  returnScreen: ReturnScreen;
+  selectedCollegeId: string;
+};
+
+const SCREEN_HISTORY_KEY = "__arthaprakriyaScreen";
+const screens: readonly Screen[] = [
+  "home",
+  "quiz",
+  "loading",
+  "results",
+  "directory",
+  "details",
+  "profile",
+  "saved-courses",
+];
+
+function isScreen(value: unknown): value is Screen {
+  return screens.some((screen) => screen === value);
+}
+
+function readScreenHistoryState(state: unknown): ScreenHistoryState | null {
+  if (!state || typeof state !== "object") return null;
+  const value = (state as Record<string, unknown>)[SCREEN_HISTORY_KEY];
+  if (!value || typeof value !== "object") return null;
+  const navigation = value as Record<string, unknown>;
+  const screen = navigation.screen;
+  const step = navigation.step;
+  const savedOnly = navigation.savedOnly;
+  const returnScreen = navigation.returnScreen;
+  const selectedCollegeId = navigation.selectedCollegeId;
+  if (
+    !isScreen(screen) ||
+    typeof step !== "number" ||
+    typeof savedOnly !== "boolean" ||
+    (returnScreen !== "results" && returnScreen !== "directory") ||
+    typeof selectedCollegeId !== "string"
+  ) {
+    return null;
+  }
+  return { screen, step, savedOnly, returnScreen, selectedCollegeId };
+}
+
+function mergeScreenHistoryState(state: unknown, navigation: ScreenHistoryState) {
+  const existing =
+    state && typeof state === "object" ? (state as Record<string, unknown>) : {};
+  return { ...existing, [SCREEN_HISTORY_KEY]: navigation };
+}
+
 const SAVED_STORAGE_KEY = "arthaprakriya_saved_colleges";
 
 const featuredDisciplines = [...new Set(colleges.map((college) => college.discipline))];
@@ -763,6 +815,55 @@ export function DiscoveryExperience() {
   const [entranceExam, setEntranceExam] = useState("");
   const [scoreRankRange, setScoreRankRange] = useState("");
 
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const navigation = readScreenHistoryState(event.state);
+      if (!navigation) return;
+      setScreen(navigation.screen);
+      setStep(navigation.step);
+      setSavedOnly(navigation.savedOnly);
+      setReturnScreen(navigation.returnScreen);
+      setSelectedCollegeId(navigation.selectedCollegeId);
+      setGalleryIndex(null);
+      setCompareOpen(false);
+      setCourseDrawerOpen(false);
+      setMobileMenuOpen(false);
+      setProfileMenuOpen(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (screen === "loading") return;
+    const navigation: ScreenHistoryState = {
+      screen,
+      step: screen === "quiz" ? step : 0,
+      savedOnly: screen === "directory" && savedOnly,
+      returnScreen: screen === "details" ? returnScreen : "directory",
+      selectedCollegeId: screen === "details" ? selectedCollegeId : "",
+    };
+    const current = readScreenHistoryState(window.history.state);
+    if (
+      current &&
+      current.screen === navigation.screen &&
+      current.step === navigation.step &&
+      current.savedOnly === navigation.savedOnly &&
+      current.returnScreen === navigation.returnScreen &&
+      current.selectedCollegeId === navigation.selectedCollegeId
+    ) {
+      return;
+    }
+
+    const nextState = mergeScreenHistoryState(window.history.state, navigation);
+    if (!current) {
+      window.history.replaceState(nextState, "", window.location.href);
+    } else {
+      window.history.pushState(nextState, "", window.location.href);
+    }
+  }, [screen, step, savedOnly, returnScreen, selectedCollegeId]);
+
   // Hydrate saved shortlist from localStorage after mount.
   useEffect(() => {
     try {
@@ -920,9 +1021,10 @@ export function DiscoveryExperience() {
   };
 
   const completeAuthentication = () => {
-    setProfileMenuOpen(false);
+    const destination = pendingScreen;
+    setProfileMenuOpen(destination === "home");
     setAuthDialogMode(null);
-    setScreen(pendingScreen);
+    setScreen(destination);
     setPendingScreen("home");
   };
 
@@ -948,6 +1050,20 @@ export function DiscoveryExperience() {
       setProfileMenuOpen(false);
       setHomeGuidance(null);
       setSavedOnly(false);
+      const current = readScreenHistoryState(window.history.state);
+      if (current) {
+        window.history.replaceState(
+          mergeScreenHistoryState(window.history.state, {
+            screen: "home",
+            step: 0,
+            savedOnly: false,
+            returnScreen: "directory",
+            selectedCollegeId: "",
+          }),
+          "",
+          window.location.href,
+        );
+      }
       setScreen("home");
     }
   };
@@ -1060,6 +1176,14 @@ export function DiscoveryExperience() {
     setScreen("home");
   };
 
+  const goBackWithinApp = (fallback: () => void) => {
+    if (readScreenHistoryState(window.history.state) && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    fallback();
+  };
+
   const resetDirectoryFilters = () => {
     setSearch("");
     setSelectedStudyCity(null);
@@ -1163,7 +1287,7 @@ export function DiscoveryExperience() {
     <div className="header-profile-menu" ref={profileMenuRef}>
       <button
         type="button"
-        className={`header-profile-trigger${user ? " has-profile-name" : ""}`}
+        className="header-profile-trigger"
         aria-label={user ? `Open profile menu for ${user.fullName || user.username}` : "Open login and signup menu"}
         aria-haspopup="menu"
         aria-expanded={profileMenuOpen}
@@ -1172,7 +1296,6 @@ export function DiscoveryExperience() {
         <span className="header-profile-avatar" aria-hidden="true">
           <UserRound size={18} />
         </span>
-        {user && <span className="header-profile-name">{user.fullName || user.username}</span>}
       </button>
       {profileMenuOpen && (
         <div className="header-profile-dropdown" role="menu" aria-label="Account options">
@@ -1577,7 +1700,7 @@ export function DiscoveryExperience() {
         onViewSavedColleges={() => openDirectory(true)}
         onViewSavedCourses={() => setScreen("saved-courses")}
         onLogout={logout}
-        onHome={goHome}
+        onHome={() => goBackWithinApp(goHome)}
       />
     );
   }
@@ -1588,7 +1711,7 @@ export function DiscoveryExperience() {
         courses={savedCourseNames}
         onRemove={toggleSavedCourse}
         onBrowse={browseSavedCourses}
-        onProfile={() => setScreen("profile")}
+        onProfile={() => goBackWithinApp(() => setScreen("profile"))}
       />
     );
   }
@@ -2018,7 +2141,9 @@ export function DiscoveryExperience() {
               <button
                 type="button"
                 className="back-button"
-                onClick={() => (step === 0 ? goHome() : setStep(step - 1))}
+                onClick={() =>
+                  goBackWithinApp(() => (step === 0 ? goHome() : setStep(step - 1)))
+                }
               >
                 <ArrowLeft size={16} /> Back
               </button>
@@ -2872,7 +2997,11 @@ export function DiscoveryExperience() {
       {renderStickyHeader()}
       <main className="detail-shell">
         <div className="detail-breadcrumb">
-          <button type="button" className="back-button" onClick={() => setScreen(returnScreen)}>
+          <button
+            type="button"
+            className="back-button"
+            onClick={() => goBackWithinApp(() => setScreen(returnScreen))}
+          >
             <ArrowLeft size={16} />
             <span>{returnScreen === "results" ? "Back to matches" : "Back to colleges"}</span>
           </button>
