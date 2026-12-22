@@ -22,8 +22,10 @@ import {
   Play,
   Scale,
   Search,
+  Send,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Trophy,
   UsersRound,
   UserRound,
@@ -154,6 +156,7 @@ const loadMessages = [
   "Shortlisting relevant courses",
   "Finding colleges that fit",
 ];
+const loadingDurationMs = 5000;
 
 const marqueeItems = [
   "Share your goals",
@@ -789,6 +792,8 @@ export function DiscoveryExperience() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [directoryLimit, setDirectoryLimit] = useState(9);
   const [loadingLine, setLoadingLine] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [resultsLimit, setResultsLimit] = useState(4);
   const [homeGuidance, setHomeGuidance] = useState<"matches" | "colleges" | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stickyHeaderRef = useRef<HTMLElement>(null);
@@ -890,13 +895,24 @@ export function DiscoveryExperience() {
 
   useEffect(() => {
     if (screen !== "loading") return;
+    setLoadingProgress(0);
+    const startedAt = Date.now();
     const interval = window.setInterval(
       () => setLoadingLine((line) => (line + 1) % loadMessages.length),
       850,
     );
-    const timeout = window.setTimeout(() => setScreen("results"), 5000);
+    const progressInterval = window.setInterval(() => {
+      setLoadingProgress(
+        Math.min(100, Math.floor(((Date.now() - startedAt) / loadingDurationMs) * 100)),
+      );
+    }, 100);
+    const timeout = window.setTimeout(() => {
+      setLoadingProgress(100);
+      setScreen("results");
+    }, loadingDurationMs);
     return () => {
       window.clearInterval(interval);
+      window.clearInterval(progressInterval);
       window.clearTimeout(timeout);
     };
   }, [screen]);
@@ -1129,6 +1145,7 @@ export function DiscoveryExperience() {
     if (step < questions.length - 1) setStep(step + 1);
     else {
       setLoadingLine(0);
+      setResultsLimit(4);
       setScreen("loading");
     }
   };
@@ -1421,8 +1438,11 @@ export function DiscoveryExperience() {
               className="button-primary header-cta"
               onClick={openCounsellingPage}
             >
-              <Phone size={14} aria-hidden="true" />
+              <span className="header-cta-icon" aria-hidden="true">
+                <Phone size={16} />
+              </span>
               Free counselling
+              <span className="header-cta-dot" aria-hidden="true" />
             </button>
             {renderProfileMenu()}
             <button
@@ -2359,24 +2379,51 @@ export function DiscoveryExperience() {
           </span>
         </div>
         <div className="loading-center">
-          <div className="orbit" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <GraduationCap size={27} />
-          </div>
-          <p className="eyebrow">Building your shortlist</p>
+          <p className="loading-badge">
+            <GraduationCap size={16} aria-hidden="true" />
+            Building your shortlist
+          </p>
           <h1>
             Finding your
             <br />
-            <em>college matches.</em>
+            <em>college</em> matches.
           </h1>
           <p>Comparing your goals, budget, and preferred locations.</p>
-          <div className="loading-progress" aria-hidden="true">
-            <i />
+          <div className="orbit" aria-hidden="true">
+            <span className="orbit-spinner" />
+            <img src={loadingButterflyLogo} alt="" />
           </div>
-          <div className="loading-message" role="status" aria-live="polite">
-            {loadMessages[loadingLine]}
+          <div className="loading-progress-card">
+            <div
+              className="loading-progress"
+              role="progressbar"
+              aria-label="Finding colleges that fit"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={loadingProgress}
+            >
+              <i style={{ width: `${loadingProgress}%` }} />
+            </div>
+            <div className="loading-progress-label">
+              <span className="loading-message" role="status" aria-live="polite">
+                {loadMessages[loadingLine]}
+              </span>
+              <span className="loading-percentage">{loadingProgress}%</span>
+            </div>
+          </div>
+        </div>
+        <div className="loading-benefits" aria-label="What we help you find">
+          <div>
+            <GraduationCap size={18} aria-hidden="true" />
+            <span>Top Colleges</span>
+          </div>
+          <div>
+            <Send size={17} aria-hidden="true" />
+            <span>Expert Guidance</span>
+          </div>
+          <div>
+            <Star size={17} aria-hidden="true" />
+            <span>Better Future</span>
           </div>
         </div>
       </main>
@@ -2385,51 +2432,97 @@ export function DiscoveryExperience() {
 
   if (screen === "results") {
     const preferenceCount = Object.keys(answers).length + (preferredSubject.trim() ? 1 : 0);
+    const visibleMatches = matchedColleges.slice(0, resultsLimit);
+    const hasMoreMatches = visibleMatches.length < matchedColleges.length;
+    const preferenceChips: { key: string; label: string; value: string }[] = [];
+    const addPreferenceChip = (key: string, label: string, value: string | undefined) => {
+      if (value?.trim()) preferenceChips.push({ key, label, value });
+    };
+
+    if (typeof answers[0] === "string") addPreferenceChip("study", "Study", answers[0]);
+    if (typeof answers[1] === "string") addPreferenceChip("course", "Course", answers[1]);
+    if (typeof answers[2] === "string") addPreferenceChip("region", "Region", answers[2]);
+    else addPreferenceChip("region", "Region", locationCity.trim());
+    if (typeof answers[3] === "string") addPreferenceChip("education", "Education", answers[3]);
+    if (Array.isArray(answers[4])) {
+      answers[4].forEach((priority, index) =>
+        addPreferenceChip(`priority-${index}`, "Priority", priority),
+      );
+    }
+    if (openToRelocating) addPreferenceChip("relocation", "Relocation", openToRelocating);
+    if (entranceExam.trim()) addPreferenceChip("exam", "Exam", entranceExam.trim());
+    if (scoreRankRange.trim()) addPreferenceChip("score", "Score / rank", scoreRankRange.trim());
+    if (preferredSubject.trim()) addPreferenceChip("interest", "Interest", preferredSubject.trim());
+
+    const browseDirectoryFromResults = () => {
+      resetDirectoryFilters();
+      openDirectory(false);
+    };
 
     return (
       <div className={`page-shell ${comparedColleges.length ? "has-compare-tray" : ""}`}>
         {renderStickyHeader()}
         <main className="results-shell">
-          <div className="results-heading">
-            <div>
-              <p className="eyebrow">
-                <CheckCircle2 size={14} /> Personalized shortlist ready
-              </p>
+          <section className="results-heading">
+            <div className="results-heading-copy">
+              <p className="eyebrow">PERSONALISED RESULTS</p>
               <h1>
-                Your college matches
-                <br />
-                <em>are ready.</em>
+                Your top <em>college matches</em>
               </h1>
               <p>
-                Ranked from your responses across programme fit, campus setting, and annual tuition
-                range.
+                Ranked dynamically from your quiz preferences across study area, location, and
+                campus priorities.
               </p>
             </div>
-            <div className="match-summary">
-              <div className="match-summary-icon" aria-hidden="true">
-                <SlidersHorizontal size={17} />
-              </div>
-              <div>
-                <strong>{preferenceCount} preferences applied</strong>
-                <small>Sample profiles for discovery guidance</small>
-              </div>
+            <div className="results-heading-actions">
               <button
                 type="button"
-                className="button-secondary refine-btn"
+                className="button-secondary results-edit-button"
                 onClick={() => startQuiz(true)}
               >
-                Refine <ArrowRight size={14} />
+                <SlidersHorizontal size={15} aria-hidden="true" />
+                Edit answers
+              </button>
+              <button
+                type="button"
+                className="button-primary results-advisor-button"
+                onClick={() => talkToAdvisor()}
+              >
+                <Phone size={15} aria-hidden="true" />
+                Review with advisor
               </button>
             </div>
-          </div>
+          </section>
 
-          <div className="section-meta-bar">
-            <span>Recommended institutions</span>
-            <span>{matchedColleges.length} matches</span>
-          </div>
+          <section className="match-summary" aria-label="Preferences used for your matches">
+            <div className="match-summary-heading">
+              <div className="match-summary-lead">
+                <span className="match-summary-icon" aria-hidden="true">
+                  <SlidersHorizontal size={16} />
+                </span>
+                <span>
+                  <strong>
+                    Matched against your {preferenceCount}{" "}
+                    {preferenceCount === 1 ? "answer" : "answers"}
+                  </strong>
+                  <small>Sample college profiles · Fees are approximate</small>
+                </span>
+              </div>
+              <span className="match-summary-count">
+                Showing top {visibleMatches.length} of {matchedColleges.length} matches
+              </span>
+            </div>
+            <div className="match-preference-tags">
+              {preferenceChips.map(({ key, label, value }) => (
+                <span className="match-preference-chip" key={key}>
+                  <strong>{label}:</strong> {value}
+                </span>
+              ))}
+            </div>
+          </section>
 
-          <section className="college-grid">
-            {matchedColleges.map((college) => {
+          <section className="college-grid" aria-label="Recommended colleges">
+            {visibleMatches.map((college) => {
               const isSaved = savedIds.includes(college.id);
               const isCompared = comparedIds.includes(college.id);
               return (
@@ -2444,7 +2537,7 @@ export function DiscoveryExperience() {
                       height={467}
                       referrerPolicy="no-referrer"
                     />
-                    <span className="match-badge">{college.match} match</span>
+                    <span className="match-badge">{college.match} Match</span>
                     <button
                       type="button"
                       className={`save-button ${isSaved ? "saved" : ""}`}
@@ -2458,29 +2551,34 @@ export function DiscoveryExperience() {
                     </button>
                   </div>
                   <div className="college-content">
-                    <p className="college-tag">{college.tag}</p>
                     <h2>{college.name}</h2>
-                    <div className="college-meta">
-                      <span>
-                        <MapPin size={14} />
-                        {college.location}
-                      </span>
-                      <span>
-                        <BookOpen size={14} />
-                        {college.course}
-                      </span>
+                    <p className="college-location">
+                      <MapPin size={14} aria-hidden="true" />
+                      {college.location}
+                    </p>
+                    <div className="match-course-tags">
+                      <span>{college.course}</span>
+                      <span>{college.discipline}</span>
                     </div>
-                    <div className="college-bottom">
-                      <button
-                        type="button"
-                        className="college-show-more"
-                        onClick={() => openDetails(college.id, "results")}
-                        aria-label={`Show more about ${college.name}`}
-                      >
-                        <span>Show more</span>
-                        <ArrowUpRight size={16} />
-                      </button>
-                    </div>
+                    <dl className="match-facts">
+                      <div>
+                        <dt>Annual fee</dt>
+                        <dd>{college.fee}</dd>
+                      </div>
+                      <div>
+                        <dt>Accreditation</dt>
+                        <dd>{college.accreditation}</dd>
+                      </div>
+                    </dl>
+                    <button
+                      type="button"
+                      className="college-show-more"
+                      onClick={() => openDetails(college.id, "results")}
+                      aria-label={`View details for ${college.name}`}
+                    >
+                      <span>View College Details</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </button>
                     <div className="card-footer-action">
                       <button
                         type="button"
@@ -2498,13 +2596,93 @@ export function DiscoveryExperience() {
             })}
           </section>
 
-          <div className="results-foot">
-            <span>Illustrative sample profiles · Fees are approximate</span>
-            <button type="button" className="button-primary" onClick={() => openDirectory(false)}>
-              Browse all colleges <ArrowRight size={15} />
-            </button>
-          </div>
+          <section
+            className="results-recommendations"
+            aria-labelledby="results-recommendations-title"
+          >
+            <div>
+              <p className="results-recommendations-kicker">MORE RECOMMENDATIONS</p>
+              <h2 id="results-recommendations-title">Want to see more matches?</h2>
+              <p>Explore more options or browse the full college directory.</p>
+            </div>
+            <div className="results-recommendation-actions">
+              {hasMoreMatches && (
+                <button
+                  type="button"
+                  className="results-more-button"
+                  onClick={() =>
+                    setResultsLimit((limit) => Math.min(limit + 4, matchedColleges.length))
+                  }
+                >
+                  <ChevronDown size={16} aria-hidden="true" />
+                  Explore More Colleges
+                </button>
+              )}
+              <button
+                type="button"
+                className="results-directory-button"
+                onClick={browseDirectoryFromResults}
+              >
+                Browse full directory
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
         </main>
+
+        <footer className="site-footer results-site-footer">
+          <div className="site-footer-main">
+            <section className="site-footer-contact" aria-labelledby="results-footer-title">
+              <p className="site-footer-kicker">We are here to help</p>
+              <h2 id="results-footer-title">How to reach us</h2>
+              <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+            </section>
+            <nav className="site-footer-links" aria-label="Footer navigation">
+              <h3>Important links</h3>
+              <button type="button" onClick={goHome}>
+                <ChevronRight size={16} aria-hidden="true" /> Home
+              </button>
+              <button type="button" onClick={() => startQuiz(true)}>
+                <ChevronRight size={16} aria-hidden="true" /> Find your matches
+              </button>
+              <button type="button" onClick={browseDirectoryFromResults}>
+                <ChevronRight size={16} aria-hidden="true" /> Explore colleges
+              </button>
+              <button type="button" onClick={() => openDirectory(true)}>
+                <ChevronRight size={16} aria-hidden="true" /> Saved shortlist
+              </button>
+            </nav>
+            <div
+              className="site-footer-map"
+              role="img"
+              aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai"
+            >
+              <div className="site-footer-map-grid" aria-hidden="true" />
+              <div className="site-footer-map-card">
+                <span className="site-footer-map-pin">
+                  <MapPin size={18} />
+                </span>
+                <span>
+                  <strong>Personal guidance across our supported regions</strong>
+                  <small>Andhra Pradesh · Bengaluru · Chennai</small>
+                </span>
+              </div>
+              <div className="site-footer-map-route" aria-hidden="true" />
+              <div className="site-footer-map-caption">
+                <span>ARTHAPRAKRIYA ADVISORS</span>
+                <strong>Guidance that moves you forward.</strong>
+              </div>
+            </div>
+          </div>
+          <div className="site-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.
+            </span>
+            <span>Personal guidance for better educational choices</span>
+          </div>
+        </footer>
 
         {renderCompareTray()}
         {compareModal}
