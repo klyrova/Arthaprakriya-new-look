@@ -79,8 +79,6 @@ type Screen =
   | "results"
   | "directory"
   | "details"
-  | "login"
-  | "signup"
   | "profile"
   | "saved-courses";
 type PendingScreen = "home" | ProtectedScreen;
@@ -725,6 +723,7 @@ export function DiscoveryExperience() {
   } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
   const [pendingScreen, setPendingScreen] = useState<PendingScreen>("home");
+  const [authDialogMode, setAuthDialogMode] = useState<"login" | "signup" | null>(null);
   const [returnScreen, setReturnScreen] = useState<ReturnScreen>("directory");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -875,6 +874,13 @@ export function DiscoveryExperience() {
     return () => observer.disconnect();
   }, [screen]);
 
+  useEffect(() => {
+    if (user || (screen !== "profile" && screen !== "saved-courses")) return;
+    setPendingScreen(screen);
+    setAuthDialogMode("login");
+    setScreen("home");
+  }, [screen, user]);
+
   const answerSummary = () => {
     const summary: Record<string, string> = {};
     questions.forEach((question, index) => {
@@ -903,7 +909,7 @@ export function DiscoveryExperience() {
     setHomeGuidance(null);
     setMobileMenuOpen(false);
     setProfileMenuOpen(false);
-    setScreen(authPage);
+    setAuthDialogMode(authPage);
   };
 
   const requireAuthentication = (destination: ProtectedScreen) => {
@@ -915,7 +921,13 @@ export function DiscoveryExperience() {
 
   const completeAuthentication = () => {
     setProfileMenuOpen(false);
+    setAuthDialogMode(null);
     setScreen(pendingScreen);
+    setPendingScreen("home");
+  };
+
+  const closeAuthDialog = () => {
+    setAuthDialogMode(null);
     setPendingScreen("home");
   };
 
@@ -967,7 +979,10 @@ export function DiscoveryExperience() {
       requestLogin(action === "matches" ? "quiz" : "directory");
       return;
     }
-    if (screen === "home") {
+    if (
+      screen === "home" ||
+      (!user && (screen === "profile" || screen === "saved-courses"))
+    ) {
       setMobileMenuOpen(false);
       setHomeGuidance(action);
       return;
@@ -1218,7 +1233,7 @@ export function DiscoveryExperience() {
                 onClick={() => {
                   setProfileMenuOpen(false);
                   setPendingScreen("home");
-                  setScreen("login");
+                  setAuthDialogMode("login");
                 }}
               >
                 <UserRound size={16} aria-hidden="true" />
@@ -1230,7 +1245,7 @@ export function DiscoveryExperience() {
                 onClick={() => {
                   setProfileMenuOpen(false);
                   setPendingScreen("home");
-                  setScreen("signup");
+                  setAuthDialogMode("signup");
                 }}
               >
                 <ArrowRight size={16} aria-hidden="true" />
@@ -1351,7 +1366,12 @@ export function DiscoveryExperience() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setScreen(user ? "profile" : "login");
+                  if (user) {
+                    setScreen("profile");
+                  } else {
+                    setPendingScreen("home");
+                    setAuthDialogMode("login");
+                  }
                 }}
               >
                 <span>{user ? "My profile" : "Log in or sign up"}</span>
@@ -1386,6 +1406,54 @@ export function DiscoveryExperience() {
           </div>
         </div>
       </header>
+      {authDialogMode && (
+        <Dialog.Root
+          open
+          onOpenChange={(open) => {
+            if (!open) closeAuthDialog();
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Overlay className="auth-dialog-overlay" />
+            <Dialog.Content className="auth-dialog-content">
+              <Dialog.Title className="sr-only">
+                {authDialogMode === "signup" ? "Create a student account" : "Student sign in"}
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Sign in or create an account to access your saved colleges and student profile.
+              </Dialog.Description>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  className="auth-dialog-close"
+                  aria-label="Close account dialog"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+              {authDialogMode === "signup" ? (
+                <SignupPage
+                  onSignUp={async (credentials: SignupCredentials) => {
+                    await signUp(credentials);
+                  }}
+                  onAuthenticated={completeAuthentication}
+                  onLogin={() => setAuthDialogMode("login")}
+                  onHome={closeAuthDialog}
+                  isEmailAvailable={isEmailAvailable}
+                  isPhoneAvailable={isPhoneAvailable}
+                />
+              ) : (
+                <LoginPage
+                  onLogin={handleLogin}
+                  onSampleLogin={handleSampleLogin}
+                  onSignUp={() => setAuthDialogMode("signup")}
+                  onHome={closeAuthDialog}
+                />
+              )}
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
     </>
   );
 
@@ -1499,32 +1567,6 @@ export function DiscoveryExperience() {
     </Dialog.Root>
   );
 
-  if (screen === "login") {
-    return (
-      <LoginPage
-        onLogin={handleLogin}
-        onSampleLogin={handleSampleLogin}
-        onSignUp={() => setScreen("signup")}
-        onHome={goHome}
-      />
-    );
-  }
-
-  if (screen === "signup") {
-    return (
-      <SignupPage
-        onSignUp={async (credentials: SignupCredentials) => {
-          await signUp(credentials);
-        }}
-        onAuthenticated={completeAuthentication}
-        onLogin={() => setScreen("login")}
-        onHome={goHome}
-        isEmailAvailable={isEmailAvailable}
-        isPhoneAvailable={isPhoneAvailable}
-      />
-    );
-  }
-
   if (screen === "profile" && user) {
     return (
       <ProfilePage
@@ -1547,17 +1589,6 @@ export function DiscoveryExperience() {
         onRemove={toggleSavedCourse}
         onBrowse={browseSavedCourses}
         onProfile={() => setScreen("profile")}
-      />
-    );
-  }
-
-  if ((screen === "profile" || screen === "saved-courses") && !user) {
-    return (
-      <LoginPage
-        onLogin={handleLogin}
-        onSampleLogin={handleSampleLogin}
-        onSignUp={() => setScreen("signup")}
-        onHome={goHome}
       />
     );
   }

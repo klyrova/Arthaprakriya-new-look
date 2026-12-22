@@ -1150,3 +1150,108 @@
     animation: none;
   }
 }
+
+.auth-dialog-overlay {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  background: rgba(15, 27, 21, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.auth-dialog-content {
+  position: fixed;
+  z-index: 201;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: min(calc(100vw - 24px), 520px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 38px 0 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(31, 74, 58, 0.12);
+  border-radius: 20px;
+  outline: none;
+  background: var(--paper);
+  box-shadow: 0 28px 90px rgba(8, 20, 14, 0.32);
+}
+
+.auth-dialog-content .auth-page {
+  min-height: 0;
+  padding: 0;
+  display: block;
+  background: transparent;
+}
+
+.auth-dialog-content .auth-page-header,
+.auth-dialog-content .auth-page-footer,
+.auth-dialog-content .auth-page-disclosure {
+  display: none;
+}
+
+.auth-dialog-content .auth-card {
+  width: min(calc(100% - 32px), 448px);
+  margin: 0 auto;
+}
+
+.auth-dialog-content .auth-card-signup {
+  width: min(calc(100% - 32px), 384px);
+  margin: 0 auto;
+}
+
+.auth-dialog-close {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--muted-ink);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.auth-dialog-close:hover {
+  border-color: rgba(31, 74, 58, 0.3);
+  background: #fff;
+  color: var(--green);
+}
+
+.auth-dialog-close:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .auth-dialog-content {
+    padding: 34px 0 14px;
+    border-radius: 16px;
+  }
+
+  .auth-dialog-content .auth-card,
+  .auth-dialog-content .auth-card-signup {
+    width: calc(100% - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-dialog-content {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .auth-dialog-close {
+    transition: none;
+  }
+}

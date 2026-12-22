@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { BrandLockup } from "@/components/brand-lockup";
 import { courseOptionsByStream, supportedRegionOptions } from "@/lib/colleges";
@@ -47,6 +47,14 @@ export function SignupPage({
   >(null);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
+  const onAuthenticatedRef = useRef(onAuthenticated);
+  onAuthenticatedRef.current = onAuthenticated;
+
+  useEffect(() => {
+    if (!success) return;
+    const timeout = window.setTimeout(() => onAuthenticatedRef.current(), 700);
+    return () => window.clearTimeout(timeout);
+  }, [success]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -125,7 +133,6 @@ export function SignupPage({
         password,
       });
       setSuccess(true);
-      window.setTimeout(onAuthenticated, 700);
     } catch (signupError) {
       setError(messageFrom(signupError));
       setBusy(false);
