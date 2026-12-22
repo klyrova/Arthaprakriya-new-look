@@ -32,11 +32,6 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import questionVideo1 from "@/assets/question-8061019-720.mp4";
-import questionImage1 from "@/assets/Q1.jpg";
-import questionImage2 from "@/assets/Q2.jpg";
-import questionImage3 from "@/assets/Q3.jpg";
-import questionImage4 from "@/assets/Q4.jpg";
-import questionImage5 from "@/assets/Q5.jpg";
 import marqueeApollo from "@/assets/marquee-apollo.jpg";
 import marqueeNh from "@/assets/marquee-nh.png";
 import marqueeBms from "@/assets/marquee-bms.png";
@@ -165,6 +160,12 @@ const marqueeItems = [
   "Compare clearly",
   "Get personal support",
 ];
+const quizStepLabels = ["Study area", "Course", "Location", "Education", "College priorities"];
+const quizOptionDescriptions: Record<string, string> = {
+  "Engineering & Technology": "BTech, BE, Computer Science, AI",
+  "Medical & Health Sciences": "MBBS, Allied Health, Pharmacy",
+  "Business & Management": "BBA, MBA, BCom, Finance",
+};
 
 function QuizDropdown({
   label,
@@ -278,23 +279,6 @@ function MultiSelectDropdown({
         })}
       </div>
     </details>
-  );
-}
-
-function AsideReel({ step }: { step: number }) {
-  const questionImages = [
-    questionImage1,
-    questionImage2,
-    questionImage3,
-    questionImage4,
-    questionImage5,
-  ];
-  const image = questionImages[step] ?? questionImages[questionImages.length - 1];
-
-  return (
-    <div className="aside-reel">
-      <img className="active" src={image} alt="" aria-hidden="true" />
-    </div>
   );
 }
 
@@ -1282,7 +1266,7 @@ export function DiscoveryExperience() {
   const activeNav =
     screen === "home"
       ? "home"
-      : screen === "results"
+      : screen === "results" || screen === "quiz"
         ? "discover"
         : screen === "directory" && savedOnly
           ? "saved"
@@ -2059,196 +2043,299 @@ export function DiscoveryExperience() {
       step === 2
         ? Boolean(active || locationCity.trim() || openToRelocating)
         : Boolean(active && (!Array.isArray(active) || active.length > 0));
+    const previewMatches = matchedColleges.slice(0, 3);
+    const previewAdvisor = counsellors[0];
 
     return (
-      <main className="quiz-shell">
-        <section className="quiz-main">
-          <header className="quiz-top">
-            <BrandLockup compact onClick={goHome} />
-            <div className="quiz-progress">
-              <span>
-                Step {step + 1} of {questions.length}
+      <div className="page-shell quiz-shell quiz-page-shell">
+        {renderStickyHeader()}
+        <main className="quiz-experience">
+          <section className="quiz-intro">
+            <p className="quiz-intro-kicker">{questions.length}-STEP COLLEGE MATCHER</p>
+            <h1>
+              <span className="quiz-title-desktop">
+                Find colleges tailored
+                <br /> to your <em>goals &amp; budget.</em>
               </span>
-              <div className="progress-track" aria-hidden="true">
-                {questions.map((_, i) => (
-                  <i key={i} className={i <= step ? "filled" : ""} />
-                ))}
-              </div>
-            </div>
-            <button type="button" className="exit-button" onClick={goHome}>
-              <span>Save &amp; exit</span>
-              <X size={17} />
-            </button>
-          </header>
+              <span className="quiz-title-mobile">Find your best-fit colleges</span>
+            </h1>
+            <p>
+              Answer {questions.length} quick questions below. We rank South India colleges around
+              your preferences and connect you with a regional advisor.
+            </p>
+          </section>
 
-          <div className="question-wrap">
-            <p className="question-kicker">
-              Question 0{step + 1} of 0{questions.length}
-            </p>
-            <h1 key={step}>{q.title}</h1>
-            <p className="question-desc">
-              {q.description}
-              {q.multi ? " (Select up to 3.)" : ""}
-            </p>
-            {step === 1 || (currentOptions.length > 3 && !q.multi) ? (
-              <QuizDropdown
-                label={step === 1 ? "Course" : "Selection"}
-                value={typeof active === "string" ? active : ""}
-                placeholder={step === 1 ? "Select a course" : "Select one option"}
-                options={currentOptions}
-                onChange={selectOption}
-              />
-            ) : q.multi && currentOptions.length > 3 ? (
-              <MultiSelectDropdown
-                active={active}
-                options={currentOptions}
-                onChange={selectOption}
-              />
-            ) : (
-              <div
-                className="option-grid"
-                role={q.multi ? "group" : "radiogroup"}
-                aria-label={q.title}
-              >
-                {currentOptions.map((option, index) => (
-                  <button
-                    type="button"
-                    key={option}
-                    className={`choice ${isSelected(option) ? "selected" : ""}`}
-                    aria-pressed={isSelected(option)}
-                    onClick={() => selectOption(option)}
-                  >
-                    <span className="choice-number">0{index + 1}</span>
-                    <span className="choice-label">{option}</span>
-                    <span className={`choice-check ${q.multi ? "multi" : ""}`} aria-hidden="true">
-                      {isSelected(option) ? <Check size={14} /> : null}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {step === 2 && (
-              <div className="qualification-extra" style={{ marginTop: "1rem" }}>
-                <label htmlFor="location-city">
-                  Preferred Study Region <span>Optional</span>
-                </label>
-                <select
-                  id="location-city"
-                  value={locationCity}
-                  onChange={(event) => setLocationCity(event.target.value)}
-                  aria-label="Preferred study region"
-                >
-                  <option value="">Select a supported region</option>
-                  {supportedRegionOptions.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
-                    </option>
+          <div className="quiz-workspace">
+            <section className="quiz-card" aria-labelledby="quiz-current-question">
+              <div className="quiz-card-progress">
+                <span>
+                  Step {step + 1} of {questions.length}
+                </span>
+                <div className="progress-track" aria-hidden="true">
+                  {questions.map((_, i) => (
+                    <i key={i} className={i <= step ? "filled" : ""} />
                   ))}
-                </select>
-                <div
-                  style={{
-                    marginTop: "0.75rem",
-                    display: "flex",
-                    gap: "1rem",
-                    alignItems: "center",
-                  }}
-                >
-                  <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--muted-ink)" }}>
-                    Open to relocating?
-                  </span>
-                  <button
-                    type="button"
-                    className={`button-secondary ${openToRelocating === "Yes" ? "selected" : ""}`}
-                    style={{
-                      padding: "0.25rem 0.75rem",
-                      fontSize: "13px",
-                      background: openToRelocating === "Yes" ? "var(--green)" : undefined,
-                      color: openToRelocating === "Yes" ? "var(--white)" : undefined,
-                    }}
-                    onClick={() => setOpenToRelocating("Yes")}
-                  >
-                    Yes
-                  </button>
-                  <button
-                    type="button"
-                    className={`button-secondary ${openToRelocating === "No" ? "selected" : ""}`}
-                    style={{
-                      padding: "0.25rem 0.75rem",
-                      fontSize: "13px",
-                      background: openToRelocating === "No" ? "var(--green)" : undefined,
-                      color: openToRelocating === "No" ? "var(--white)" : undefined,
-                    }}
-                    onClick={() => setOpenToRelocating("No")}
-                  >
-                    No
-                  </button>
                 </div>
+                <span className="quiz-stage-label">{quizStepLabels[step] ?? "Preferences"}</span>
               </div>
-            )}
-            {step === 3 && (
-              <div className="qualification-extra" style={{ marginTop: "1rem" }}>
-                <label htmlFor="entrance-exam">
-                  Entrance Exam Taken <span>Optional</span>
-                </label>
-                <input
-                  id="entrance-exam"
-                  value={entranceExam}
-                  onChange={(event) => setEntranceExam(event.target.value)}
-                  placeholder="e.g. KCET, JEE Main, NEET, CAT, MAT"
-                  maxLength={80}
-                />
-                <label htmlFor="score-rank" style={{ marginTop: "0.75rem" }}>
-                  Score or Rank Range <span>Optional</span>
-                </label>
-                <input
-                  id="score-rank"
-                  value={scoreRankRange}
-                  onChange={(event) => setScoreRankRange(event.target.value)}
-                  placeholder="e.g. 95th Percentile / Top 5000 Rank"
-                  maxLength={80}
-                />
+
+              <div className="quiz-question">
+                <h2 id="quiz-current-question" key={step}>
+                  {q.title}
+                </h2>
+                <p className="question-desc">
+                  {q.description}
+                  {q.multi ? " (Select up to 3.)" : ""}
+                </p>
+                {step === 1 || (currentOptions.length > 3 && !q.multi) ? (
+                  <QuizDropdown
+                    label={step === 1 ? "Course" : "Selection"}
+                    value={typeof active === "string" ? active : ""}
+                    placeholder={step === 1 ? "Select a course" : "Select one option"}
+                    options={currentOptions}
+                    onChange={selectOption}
+                  />
+                ) : q.multi && currentOptions.length > 3 ? (
+                  <MultiSelectDropdown
+                    active={active}
+                    options={currentOptions}
+                    onChange={selectOption}
+                  />
+                ) : (
+                  <div
+                    className="option-grid quiz-choice-grid"
+                    role={q.multi ? "group" : "radiogroup"}
+                    aria-label={q.title}
+                  >
+                    {currentOptions.map((option) => {
+                      const ChoiceIcon = option.includes("Medical")
+                        ? Heart
+                        : option.includes("Business")
+                          ? BookOpen
+                          : GraduationCap;
+                      return (
+                        <button
+                          type="button"
+                          key={option}
+                          className={`choice ${isSelected(option) ? "selected" : ""}`}
+                          aria-pressed={isSelected(option)}
+                          onClick={() => selectOption(option)}
+                        >
+                          <span className="choice-icon" aria-hidden="true">
+                            <ChoiceIcon size={17} />
+                          </span>
+                          <span className="choice-copy">
+                            <span className="choice-label">{option}</span>
+                            {quizOptionDescriptions[option] && (
+                              <small>{quizOptionDescriptions[option]}</small>
+                            )}
+                          </span>
+                          <span
+                            className={`choice-check ${q.multi ? "multi" : ""}`}
+                            aria-hidden="true"
+                          >
+                            {isSelected(option) ? <Check size={14} /> : null}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {step === 2 && (
+                  <div className="qualification-extra">
+                    <label htmlFor="location-city">
+                      Preferred Study Region <span>Optional</span>
+                    </label>
+                    <select
+                      id="location-city"
+                      value={locationCity}
+                      onChange={(event) => setLocationCity(event.target.value)}
+                      aria-label="Preferred study region"
+                    >
+                      <option value="">Select a supported region</option>
+                      {supportedRegionOptions.map((region) => (
+                        <option key={region} value={region}>
+                          {region}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="relocation-options">
+                      <span>Open to relocating?</span>
+                      <button
+                        type="button"
+                        className={`button-secondary ${openToRelocating === "Yes" ? "selected" : ""}`}
+                        onClick={() => setOpenToRelocating("Yes")}
+                      >
+                        Yes
+                      </button>
+                      <button
+                        type="button"
+                        className={`button-secondary ${openToRelocating === "No" ? "selected" : ""}`}
+                        onClick={() => setOpenToRelocating("No")}
+                      >
+                        No
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {step === 3 && (
+                  <div className="qualification-extra">
+                    <label htmlFor="entrance-exam">
+                      Entrance Exam Taken <span>Optional</span>
+                    </label>
+                    <input
+                      id="entrance-exam"
+                      value={entranceExam}
+                      onChange={(event) => setEntranceExam(event.target.value)}
+                      placeholder="e.g. KCET, JEE Main, NEET, CAT, MAT"
+                      maxLength={80}
+                    />
+                    <label htmlFor="score-rank" className="score-rank-label">
+                      Score or Rank Range <span>Optional</span>
+                    </label>
+                    <input
+                      id="score-rank"
+                      value={scoreRankRange}
+                      onChange={(event) => setScoreRankRange(event.target.value)}
+                      placeholder="e.g. 95th Percentile / Top 5000 Rank"
+                      maxLength={80}
+                    />
+                  </div>
+                )}
               </div>
-            )}
-            <div className="quiz-controls">
-              <button
-                type="button"
-                className="back-button"
-                onClick={() => goBackWithinApp(() => (step === 0 ? goHome() : setStep(step - 1)))}
-              >
-                <ArrowLeft size={16} /> Back
+
+              <div className="quiz-controls">
+                <button
+                  type="button"
+                  className="back-button quiz-previous"
+                  onClick={() => goBackWithinApp(() => (step === 0 ? goHome() : setStep(step - 1)))}
+                >
+                  <ArrowLeft size={16} />
+                  <span className="quiz-previous-desktop">Previous</span>
+                  <span className="quiz-previous-mobile">Back</span>
+                </button>
+                <span className="answer-hint">
+                  {q.multi ? "Select all that apply" : "Choose one option to continue"}
+                </span>
+                <button
+                  type="button"
+                  className="button-primary next-button"
+                  disabled={!canContinue}
+                  onClick={next}
+                >
+                  <span className="quiz-next-desktop">
+                    {step === questions.length - 1 ? "See my matches" : "Next question"}
+                  </span>
+                  <span className="quiz-next-mobile">
+                    {step === questions.length - 1 ? "See matches" : "Next"}
+                  </span>
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </section>
+
+            <aside className="quiz-match-preview" aria-label="Live match preview">
+              <div className="quiz-preview-kicker">
+                <span>LIVE MATCH PREVIEW</span>
+                <small>{previewMatches.length} fits</small>
+              </div>
+              <div className="quiz-preview-heading">
+                <h2>Your shortlisted matches</h2>
+                <span>TOP MATCHES FOR YOU</span>
+              </div>
+              <div className="quiz-preview-list">
+                {previewMatches.map((college) => (
+                  <article className="quiz-preview-college" key={college.id}>
+                    <div>
+                      <strong>{college.name}</strong>
+                      <span>
+                        {college.city} · {college.discipline}
+                      </span>
+                    </div>
+                    <b>{college.match}</b>
+                  </article>
+                ))}
+              </div>
+              <div className="quiz-preview-advisor">
+                <img src={previewAdvisor.image} alt="" />
+                <div>
+                  <strong>
+                    {previewAdvisor.name} · {previewAdvisor.state} Advisor
+                  </strong>
+                  <span>Ready to review your shortlist</span>
+                </div>
+                <a
+                  href={`tel:+91${previewAdvisor.phone}`}
+                  aria-label={`Call ${previewAdvisor.name}`}
+                >
+                  <Phone size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </aside>
+          </div>
+        </main>
+
+        <footer className="site-footer quiz-site-footer">
+          <div className="site-footer-main">
+            <section className="site-footer-contact" aria-labelledby="quiz-footer-title">
+              <p className="site-footer-kicker">We are here to help</p>
+              <h2 id="quiz-footer-title">How to reach us</h2>
+              <p className="site-footer-contact-label">
+                <Mail size={17} aria-hidden="true" />
+                <strong>Email us</strong>
+              </p>
+              <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+              <p className="site-footer-note">
+                Talk with our team for personal guidance on courses, colleges, and admissions.
+              </p>
+            </section>
+            <nav className="site-footer-links" aria-label="Footer navigation">
+              <h3>Important links</h3>
+              <button type="button" onClick={goHome}>
+                <ChevronRight size={16} aria-hidden="true" /> Home
               </button>
-              <span className="answer-hint">
-                {q.multi ? "Select all that apply" : "Choose one option to continue"}
-              </span>
-              <button
-                type="button"
-                className="button-primary next-button"
-                disabled={!canContinue}
-                onClick={next}
-              >
-                {step === questions.length - 1 ? "See my matches" : "Continue"}{" "}
-                <ArrowRight size={16} />
+              <button type="button" onClick={() => requestHomeAction("matches")}>
+                <ChevronRight size={16} aria-hidden="true" /> Find your matches
               </button>
+              <button type="button" onClick={() => openDirectory(false)}>
+                <ChevronRight size={16} aria-hidden="true" /> Explore colleges
+              </button>
+              <button type="button" onClick={openCounsellingPage}>
+                <ChevronRight size={16} aria-hidden="true" /> Free counselling
+              </button>
+            </nav>
+            <div
+              className="site-footer-map"
+              role="img"
+              aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai"
+            >
+              <div className="site-footer-map-grid" aria-hidden="true" />
+              <div className="site-footer-map-card">
+                <span className="site-footer-map-pin">
+                  <MapPin size={18} />
+                </span>
+                <span>
+                  <strong>Personal guidance across our supported regions</strong>
+                  <small>Andhra Pradesh · Bengaluru · Chennai</small>
+                </span>
+              </div>
+              <div className="site-footer-map-route" aria-hidden="true" />
+              <div className="site-footer-map-caption">
+                <span>ARTHAPRAKRIYA ADVISORS</span>
+                <strong>Guidance that moves you forward.</strong>
+              </div>
             </div>
           </div>
-
-          <div className="quiz-bottom">
-            <span>Your preferences remain private</span>
-            <button type="button" onClick={() => talkToAdvisor()}>
-              Need help? Talk to an advisor
-            </button>
+          <div className="site-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.
+            </span>
+            <span>Personal guidance for better educational choices</span>
           </div>
-        </section>
-
-        <aside className="quiz-aside">
-          <AsideReel step={step} />
-          <div className="aside-shade" />
-          <div className="aside-copy">
-            <h2>{q.aside}</h2>
-            <p>A calmer, clearer way to shortlist institutions where you can thrive.</p>
-          </div>
-        </aside>
-      </main>
+        </footer>
+      </div>
     );
   }
 
