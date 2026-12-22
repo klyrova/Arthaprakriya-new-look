@@ -46,10 +46,7 @@ import marqueeSiddhartha from "@/assets/marquee-siddhartha.jpg";
 import marqueeVemu from "@/assets/marquee-vemu.jpg";
 import marqueeSvce from "@/assets/marquee-svce.png";
 import marqueeMits from "@/assets/marquee-mits.jfif";
-import counsellorNayla from "@/assets/counsellor-nayla.webp";
-import counsellorAli from "@/assets/counsellor-ali.webp";
-import counsellorGabriel from "@/assets/counsellor-gabriel.webp";
-import { useAdvisorForm } from "@/components/advisor-form";
+import { AdvisorCounsellingPage, useAdvisorForm } from "@/components/advisor-form";
 import { useAuth } from "@/components/auth-hooks";
 import { LoginPage } from "@/components/auth/login-page";
 import { ProfilePage } from "@/components/auth/profile-page";
@@ -58,6 +55,7 @@ import { SignupPage } from "@/components/auth/signup-page";
 import { BrandLockup, ButterflyLogo } from "@/components/brand-lockup";
 import { CitySelector, type SupportedCity } from "@/components/city-selector";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { counsellors } from "@/lib/counsellors";
 import type { ProfileChanges, SignupCredentials } from "@/lib/auth-service";
 import {
   colleges,
@@ -67,10 +65,7 @@ import {
   supportedRegionOptions,
   type CollegeProfile,
 } from "@/lib/colleges";
-import {
-  getProtectedScreenDecision,
-  type ProtectedScreen,
-} from "@/lib/protected-screen";
+import { getProtectedScreenDecision, type ProtectedScreen } from "@/lib/protected-screen";
 
 type Screen =
   | "home"
@@ -80,7 +75,8 @@ type Screen =
   | "directory"
   | "details"
   | "profile"
-  | "saved-courses";
+  | "saved-courses"
+  | "counselling";
 type PendingScreen = "home" | ProtectedScreen;
 type ReturnScreen = "results" | "directory";
 type Answers = Record<number, string | string[]>;
@@ -107,6 +103,7 @@ const screens: readonly Screen[] = [
   "details",
   "profile",
   "saved-courses",
+  "counselling",
 ];
 
 function isScreen(value: unknown): value is Screen {
@@ -136,8 +133,7 @@ function readScreenHistoryState(state: unknown): ScreenHistoryState | null {
 }
 
 function mergeScreenHistoryState(state: unknown, navigation: ScreenHistoryState) {
-  const existing =
-    state && typeof state === "object" ? (state as Record<string, unknown>) : {};
+  const existing = state && typeof state === "object" ? (state as Record<string, unknown>) : {};
   return { ...existing, [SCREEN_HISTORY_KEY]: navigation };
 }
 
@@ -236,7 +232,9 @@ function MultiSelectDropdown({
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const values = Array.isArray(active) ? active : [];
   const summary =
-    values.length > 0 ? `${values.length} selected: ${values.join(", ")}` : "Select up to 3 options";
+    values.length > 0
+      ? `${values.length} selected: ${values.join(", ")}`
+      : "Select up to 3 options";
 
   return (
     <details ref={detailsRef} className="multi-select-dropdown">
@@ -300,12 +298,6 @@ function AsideReel({ step }: { step: number }) {
   );
 }
 
-const counsellors = [
-  { initials: "KA", name: "Vidya", phone: "9032926925", state: "Karnataka", image: counsellorNayla },
-  { initials: "AP", name: "Kumar", phone: "9837678909", state: "Andhra Pradesh", image: counsellorAli },
-  { initials: "TN", name: "Hema Sri", phone: "6938307976", state: "Tamil Nadu", image: counsellorGabriel },
-];
-
 function CounsellorCarousel() {
   const railRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -343,11 +335,7 @@ function CounsellorCarousel() {
 
   return (
     <div className="counsellor-carousel">
-      <div
-        ref={railRef}
-        className="counsellor-rail"
-        onScroll={() => updateActiveCard()}
-      >
+      <div ref={railRef} className="counsellor-rail" onScroll={() => updateActiveCard()}>
         {counsellors.map((counsellor) => (
           <article key={counsellor.name} className="counsellor-card">
             <div className="counsellor-portrait">
@@ -390,10 +378,20 @@ function CounsellorCarousel() {
           ))}
         </div>
         <div className="counsellor-arrows">
-          <button type="button" onClick={() => move(-1)} disabled={activeIndex === 0} aria-label="Previous counsellor">
+          <button
+            type="button"
+            onClick={() => move(-1)}
+            disabled={activeIndex === 0}
+            aria-label="Previous counsellor"
+          >
             <ChevronLeft size={20} />
           </button>
-          <button type="button" onClick={() => move(1)} disabled={activeIndex === counsellors.length - 1} aria-label="Next counsellor">
+          <button
+            type="button"
+            onClick={() => move(1)}
+            disabled={activeIndex === counsellors.length - 1}
+            aria-label="Next counsellor"
+          >
             <ChevronRight size={20} />
           </button>
         </div>
@@ -454,7 +452,10 @@ function FeaturedCollegesSection({
     .slice(0, 10);
 
   return (
-    <section className="top-colleges-panel home-featured-colleges" aria-labelledby="featured-colleges-title">
+    <section
+      className="top-colleges-panel home-featured-colleges"
+      aria-labelledby="featured-colleges-title"
+    >
       <div className="top-colleges-panel-heading">
         <Trophy size={21} aria-hidden="true" />
         <div>
@@ -1005,6 +1006,13 @@ export function DiscoveryExperience() {
     });
   };
 
+  const openCounsellingPage = () => {
+    setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+    openAdvisorForm({ quizAnswers: answerSummary(), presentation: "page" });
+    setScreen("counselling");
+  };
+
   const requestLogin = (destination: ProtectedScreen, authPage: "login" | "signup" = "login") => {
     setPendingScreen(destination);
     setHomeGuidance(null);
@@ -1095,10 +1103,7 @@ export function DiscoveryExperience() {
       requestLogin(action === "matches" ? "quiz" : "directory");
       return;
     }
-    if (
-      screen === "home" ||
-      (!user && (screen === "profile" || screen === "saved-courses"))
-    ) {
+    if (screen === "home" || (!user && (screen === "profile" || screen === "saved-courses"))) {
       setMobileMenuOpen(false);
       setHomeGuidance(action);
       return;
@@ -1288,7 +1293,11 @@ export function DiscoveryExperience() {
       <button
         type="button"
         className="header-profile-trigger"
-        aria-label={user ? `Open profile menu for ${user.fullName || user.username}` : "Open login and signup menu"}
+        aria-label={
+          user
+            ? `Open profile menu for ${user.fullName || user.username}`
+            : "Open login and signup menu"
+        }
         aria-haspopup="menu"
         aria-expanded={profileMenuOpen}
         onClick={() => setProfileMenuOpen((open) => !open)}
@@ -1419,22 +1428,18 @@ export function DiscoveryExperience() {
           </nav>
 
           <div className="header-actions">
-            <button
-              type="button"
-              className="mobile-saved-link"
-              onClick={() => openDirectory(true)}
-            >
+            <button type="button" className="mobile-saved-link" onClick={() => openDirectory(true)}>
               Saved <span>{savedIds.length}</span>
             </button>
-            {renderProfileMenu()}
             <button
               type="button"
               className="button-primary header-cta"
-              onClick={() => talkToAdvisor()}
+              onClick={openCounsellingPage}
             >
               <Phone size={14} aria-hidden="true" />
               Free counselling
             </button>
+            {renderProfileMenu()}
             <button
               type="button"
               className="mobile-menu"
@@ -1716,226 +1721,285 @@ export function DiscoveryExperience() {
     );
   }
 
+  if (screen === "counselling") {
+    return (
+      <div className="page-shell counselling-shell">
+        {renderStickyHeader()}
+        <AdvisorCounsellingPage onDone={goHome} />
+        <footer className="site-footer counselling-footer">
+          <div className="site-footer-main">
+            <section className="site-footer-contact" aria-labelledby="counselling-footer-title">
+              <p className="site-footer-kicker">We are here to help</p>
+              <h2 id="counselling-footer-title">A clearer path starts here.</h2>
+              <p className="site-footer-note">
+                Talk with our team for personal guidance on courses, colleges, and admissions.
+              </p>
+              <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+            </section>
+            <nav className="site-footer-links" aria-label="Footer navigation">
+              <h3>Keep exploring</h3>
+              <button type="button" onClick={goHome}>
+                <ChevronRight size={16} aria-hidden="true" /> Home
+              </button>
+              <button type="button" onClick={() => requestHomeAction("matches")}>
+                <ChevronRight size={16} aria-hidden="true" /> Find your matches
+              </button>
+              <button type="button" onClick={() => requestHomeAction("colleges")}>
+                <ChevronRight size={16} aria-hidden="true" /> Explore colleges
+              </button>
+            </nav>
+          </div>
+          <div className="site-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.
+            </span>
+            <span>Personal guidance for better educational choices</span>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
   if (screen === "home") {
     return (
       <>
         <div className="page-shell bg-[#f6f6f1] min-h-screen flex flex-col">
           {renderStickyHeader()}
           <main className="flex-1">
-          {/* Hero Section */}
-          <section className="home-hero-section">
-            <div className="home-hero-grid">
-              {/* Left Copy */}
-              <div className="home-hero-copy">
-                <p className="animate-hero-eyebrow home-hero-eyebrow">
-                  THOUGHTFUL ADMISSION GUIDANCE
+            {/* Hero Section */}
+            <section className="home-hero-section">
+              <div className="home-hero-grid">
+                {/* Left Copy */}
+                <div className="home-hero-copy">
+                  <p className="animate-hero-eyebrow home-hero-eyebrow">
+                    THOUGHTFUL ADMISSION GUIDANCE
+                  </p>
+                  <h1 className="animate-hero-headline home-hero-title">
+                    Find the college that{" "}
+                    <span className="font-serif italic font-normal text-[#1f4a3a] relative inline-block">
+                      shapes
+                      <span className="animate-copper-underline absolute left-0 -bottom-1 w-full h-[2px] bg-[#b9814a] block" />
+                    </span>{" "}
+                    your future.
+                  </h1>
+                  <p className="animate-hero-paragraph home-hero-lede">
+                    Tell us what you want to study and your budget. We shortlist colleges that fit,
+                    then guide you to admission.
+                  </p>
+                  <div className="animate-hero-buttons home-hero-actions">
+                    <button
+                      type="button"
+                      className="hover-btn-lift home-primary-action"
+                      onClick={() => startQuiz(false)}
+                    >
+                      <span>Help me find my college</span>
+                      <ArrowRight size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hover-btn-lift home-secondary-action"
+                      onClick={() => requestHomeAction("colleges")}
+                    >
+                      <span>Explore colleges</span>
+                      <ArrowUpRight size={18} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Photo & Floating Card */}
+                <div className="home-hero-visual">
+                  <div className="animate-hero-photo home-hero-image rounded-[24px] overflow-hidden border border-[#dfe2d9] shadow-sm aspect-[4/3] relative bg-[#c9e4de]">
+                    <img
+                      src="/__l5e/assets-v1/80a0d074-98f9-4997-b931-71404375b664/campus-students-walking-poster.webp"
+                      alt="Students walking together through a leafy college campus"
+                      width={1280}
+                      height={800}
+                      decoding="async"
+                      fetchPriority="high"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="animate-floating-quote home-hero-quote">
+                    <span>Beyond admissions</span>
+                    <p>
+                      More than a college.
+                      <br />A place to become.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <CitySelector onSelect={selectStudyCity} />
+            <FeaturedCollegesSection
+              onCollegeSelect={(collegeId) => openDetails(collegeId, "directory")}
+              savedIds={savedIds}
+              onToggleSave={toggleSaved}
+            />
+
+            {/* How it works Section */}
+            <section
+              className="home-how-section border-y border-[#dfe2d9] bg-white py-16 px-5 md:px-12"
+              aria-labelledby="how-it-works-title"
+            >
+              <div className="home-premium-reveal max-w-[1200px] mx-auto">
+                <p className="text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-2">
+                  A SIMPLE WAY FORWARD
                 </p>
-                <h1 className="animate-hero-headline home-hero-title">
-                  Find the college that{" "}
-                  <span className="font-serif italic font-normal text-[#1f4a3a] relative inline-block">
-                    shapes
-                    <span className="animate-copper-underline absolute left-0 -bottom-1 w-full h-[2px] bg-[#b9814a] block" />
-                  </span>{" "}
-                  your future.
-                </h1>
-                <p className="animate-hero-paragraph home-hero-lede">
-                  Tell us what you want to study and your budget. We shortlist colleges that fit,
-                  then guide you to admission.
-                </p>
-                <div className="animate-hero-buttons home-hero-actions">
+                <h2
+                  id="how-it-works-title"
+                  className="text-3xl md:text-4xl font-serif text-[#14261e] mb-10"
+                >
+                  How it works
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {(
+                    [
+                      [
+                        "01",
+                        "Share your goals",
+                        "Answer six quick questions about study area and budget.",
+                      ],
+                      [
+                        "02",
+                        "Review your matches",
+                        "See shortlisted colleges ranked around your preferences.",
+                      ],
+                      [
+                        "03",
+                        "Compare clearly",
+                        "Inspect tuition, programmes and campus highlights side by side.",
+                      ],
+                      [
+                        "04",
+                        "Get personal support",
+                        "Connect directly with an Arthaprakriya counsellor.",
+                      ],
+                    ] as const
+                  ).map(([number, title, detail]) => (
+                    <article key={number} className="home-premium-reveal home-work-step">
+                      <span className="home-work-step-number">{number}</span>
+                      <div className="home-work-step-copy">
+                        <h3>{title}</h3>
+                        <p>{detail}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <CollegeLogoMarquee />
+
+            {/* Counsellor support showcase */}
+            <div className="counsellor-support-wrap">
+              <div className="counsellor-support-panel">
+                <div className="counsellor-support-copy">
+                  <p className="counsellor-support-kicker">
+                    <span /> Personal support across our regions
+                  </p>
+                  <h3>
+                    Caring counsellors for <em>every step</em>
+                  </h3>
+                  <p className="counsellor-support-lede">
+                    Get clear, personal guidance from counsellors who understand local admissions
+                    and institutions.
+                  </p>
+                  <div className="counsellor-happy-count">
+                    <UsersRound size={30} aria-hidden="true" />
+                    <strong>500+</strong>
+                    <span>happy students guided</span>
+                  </div>
                   <button
                     type="button"
-                    className="hover-btn-lift home-primary-action"
-                    onClick={() => startQuiz(false)}
+                    className="counsellor-support-cta"
+                    onClick={openCounsellingPage}
                   >
-                    <span>Help me find my college</span>
-                    <ArrowRight size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="hover-btn-lift home-secondary-action"
-                    onClick={() => requestHomeAction("colleges")}
-                  >
-                    <span>Explore colleges</span>
-                    <ArrowUpRight size={18} />
+                    Meet our counsellors <ArrowRight size={18} />
                   </button>
                 </div>
-              </div>
 
-              {/* Right Photo & Floating Card */}
-              <div className="home-hero-visual">
-                <div className="animate-hero-photo home-hero-image rounded-[24px] overflow-hidden border border-[#dfe2d9] shadow-sm aspect-[4/3] relative bg-[#c9e4de]">
-                  <img
-                    src="/__l5e/assets-v1/80a0d074-98f9-4997-b931-71404375b664/campus-students-walking-poster.webp"
-                    alt="Students walking together through a leafy college campus"
-                    width={1280}
-                    height={800}
-                    decoding="async"
-                    fetchPriority="high"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="animate-floating-quote home-hero-quote">
-                  <span>Beyond admissions</span>
-                  <p>More than a college.<br />A place to become.</p>
-                </div>
+                <CounsellorCarousel />
               </div>
             </div>
-          </section>
 
-          <CitySelector onSelect={selectStudyCity} />
-          <FeaturedCollegesSection
-            onCollegeSelect={(collegeId) => openDetails(collegeId, "directory")}
-            savedIds={savedIds}
-            onToggleSave={toggleSaved}
-          />
+            <footer className="site-footer">
+              <div className="site-footer-main">
+                <section className="site-footer-contact" aria-labelledby="footer-contact-title">
+                  <p className="site-footer-kicker">We are here to help</p>
+                  <h2 id="footer-contact-title">How to reach us</h2>
+                  <p className="site-footer-contact-label">
+                    <Mail size={17} aria-hidden="true" />
+                    <strong>Email us</strong>
+                  </p>
+                  <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+                    {CONTACT_EMAIL}
+                  </a>
+                  <p className="site-footer-note">
+                    Talk with our team for personal guidance on courses, colleges, and admissions.
+                  </p>
+                </section>
 
-          {/* How it works Section */}
-          <section
-            className="home-how-section border-y border-[#dfe2d9] bg-white py-16 px-5 md:px-12"
-            aria-labelledby="how-it-works-title"
-          >
-            <div className="home-premium-reveal max-w-[1200px] mx-auto">
-              <p className="text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-2">
-                A SIMPLE WAY FORWARD
-              </p>
-              <h2
-                id="how-it-works-title"
-                className="text-3xl md:text-4xl font-serif text-[#14261e] mb-10"
-              >
-                How it works
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {(
-                  [
-                    [
-                      "01",
-                      "Share your goals",
-                      "Answer six quick questions about study area and budget.",
-                    ],
-                    [
-                      "02",
-                      "Review your matches",
-                      "See shortlisted colleges ranked around your preferences.",
-                    ],
-                    [
-                      "03",
-                      "Compare clearly",
-                      "Inspect tuition, programmes and campus highlights side by side.",
-                    ],
-                    [
-                      "04",
-                      "Get personal support",
-                      "Connect directly with an Arthaprakriya counsellor.",
-                    ],
-                  ] as const
-                ).map(([number, title, detail]) => (
-                  <article
-                    key={number}
-                    className="home-premium-reveal home-work-step"
-                  >
-                    <span className="home-work-step-number">{number}</span>
-                    <div className="home-work-step-copy">
-                      <h3>{title}</h3>
-                      <p>{detail}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
+                <nav className="site-footer-links" aria-label="Footer navigation">
+                  <h3>Important links</h3>
+                  <button type="button" onClick={goHome}>
+                    <ChevronRight size={16} aria-hidden="true" /> Home
+                  </button>
+                  <button type="button" onClick={() => startQuiz(false)}>
+                    <ChevronRight size={16} aria-hidden="true" /> Find your matches
+                  </button>
+                  <button type="button" onClick={() => openDirectory(false)}>
+                    <ChevronRight size={16} aria-hidden="true" /> Explore colleges
+                  </button>
+                  <button type="button" onClick={openCounsellingPage}>
+                    <ChevronRight size={16} aria-hidden="true" /> Free counselling
+                  </button>
+                </nav>
 
-          <CollegeLogoMarquee />
-
-          {/* Counsellor support showcase */}
-          <div className="counsellor-support-wrap">
-            <div className="counsellor-support-panel">
-              <div className="counsellor-support-copy">
-                <p className="counsellor-support-kicker">
-                  <span /> Personal support across our regions
-                </p>
-                <h3>
-                  Caring counsellors for <em>every step</em>
-                </h3>
-                <p className="counsellor-support-lede">
-                  Get clear, personal guidance from counsellors who understand local admissions
-                  and institutions.
-                </p>
-                <div className="counsellor-happy-count">
-                  <UsersRound size={30} aria-hidden="true" />
-                  <strong>500+</strong>
-                  <span>happy students guided</span>
-                </div>
-                <button type="button" className="counsellor-support-cta" onClick={() => talkToAdvisor()}>
-                  Meet our counsellors <ArrowRight size={18} />
-                </button>
-              </div>
-
-              <CounsellorCarousel />
-            </div>
-          </div>
-
-          <footer className="site-footer">
-            <div className="site-footer-main">
-              <section className="site-footer-contact" aria-labelledby="footer-contact-title">
-                <p className="site-footer-kicker">We are here to help</p>
-                <h2 id="footer-contact-title">How to reach us</h2>
-                <p className="site-footer-contact-label">
-                  <Mail size={17} aria-hidden="true" />
-                  <strong>Email us</strong>
-                </p>
-                <a className="site-footer-email" href={`mailto:${CONTACT_EMAIL}`}>
-                  {CONTACT_EMAIL}
-                </a>
-                <p className="site-footer-note">
-                  Talk with our team for personal guidance on courses, colleges, and admissions.
-                </p>
-              </section>
-
-              <nav className="site-footer-links" aria-label="Footer navigation">
-                <h3>Important links</h3>
-                <button type="button" onClick={goHome}>
-                  <ChevronRight size={16} aria-hidden="true" /> Home
-                </button>
-                <button type="button" onClick={() => startQuiz(false)}>
-                  <ChevronRight size={16} aria-hidden="true" /> Find your matches
-                </button>
-                <button type="button" onClick={() => openDirectory(false)}>
-                  <ChevronRight size={16} aria-hidden="true" /> Explore colleges
-                </button>
-                <button type="button" onClick={() => talkToAdvisor()}>
-                  <ChevronRight size={16} aria-hidden="true" /> Free counselling
-                </button>
-              </nav>
-
-              <div className="site-footer-map" role="img" aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai">
-                <div className="site-footer-map-grid" aria-hidden="true" />
-                <div className="site-footer-map-card">
-                  <span className="site-footer-map-pin"><MapPin size={18} /></span>
-                  <span>
-                    <strong>Personal guidance across our supported regions</strong>
-                    <small>Andhra Pradesh · Bengaluru · Chennai</small>
-                  </span>
-                </div>
-                <div className="site-footer-map-route" aria-hidden="true" />
-                <div className="site-footer-map-caption">
-                  <span>ARTHAPRAKRIYA ADVISORS</span>
-                  <strong>Guidance that moves you forward.</strong>
+                <div
+                  className="site-footer-map"
+                  role="img"
+                  aria-label="Arthaprakriya supports students across Andhra Pradesh, Bengaluru, and Chennai"
+                >
+                  <div className="site-footer-map-grid" aria-hidden="true" />
+                  <div className="site-footer-map-card">
+                    <span className="site-footer-map-pin">
+                      <MapPin size={18} />
+                    </span>
+                    <span>
+                      <strong>Personal guidance across our supported regions</strong>
+                      <small>Andhra Pradesh · Bengaluru · Chennai</small>
+                    </span>
+                  </div>
+                  <div className="site-footer-map-route" aria-hidden="true" />
+                  <div className="site-footer-map-caption">
+                    <span>ARTHAPRAKRIYA ADVISORS</span>
+                    <strong>Guidance that moves you forward.</strong>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="site-footer-bottom">
-              <span>© {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.</span>
-              <span>Personal guidance for better educational choices</span>
-            </div>
-          </footer>
+              <div className="site-footer-bottom">
+                <span>
+                  © {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.
+                </span>
+                <span>Personal guidance for better educational choices</span>
+              </div>
+            </footer>
           </main>
         </div>
-        <Dialog.Root open={homeGuidance !== null} onOpenChange={(open) => !open && setHomeGuidance(null)}>
+        <Dialog.Root
+          open={homeGuidance !== null}
+          onOpenChange={(open) => !open && setHomeGuidance(null)}
+        >
           <Dialog.Portal>
             <Dialog.Overlay className="home-guidance-overlay" />
-            <Dialog.Content className="home-guidance-modal" aria-describedby="home-guidance-description">
+            <Dialog.Content
+              className="home-guidance-modal"
+              aria-describedby="home-guidance-description"
+            >
               <Dialog.Close asChild>
                 <button type="button" className="home-guidance-close" aria-label="Close">
                   <X size={18} />
@@ -1959,9 +2023,15 @@ export function DiscoveryExperience() {
               </Dialog.Description>
               <div className="home-guidance-actions">
                 <Dialog.Close asChild>
-                  <button type="button" className="home-guidance-secondary">Maybe later</button>
+                  <button type="button" className="home-guidance-secondary">
+                    Maybe later
+                  </button>
                 </Dialog.Close>
-                <button type="button" className="home-guidance-primary" onClick={continueHomeAction}>
+                <button
+                  type="button"
+                  className="home-guidance-primary"
+                  onClick={continueHomeAction}
+                >
                   {homeGuidance === "matches" ? "Start finding matches" : "Explore colleges"}
                   <ArrowRight size={16} />
                 </button>
@@ -2070,7 +2140,9 @@ export function DiscoveryExperience() {
                 >
                   <option value="">Select a supported region</option>
                   {supportedRegionOptions.map((region) => (
-                    <option key={region} value={region}>{region}</option>
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
                   ))}
                 </select>
                 <div
@@ -2141,9 +2213,7 @@ export function DiscoveryExperience() {
               <button
                 type="button"
                 className="back-button"
-                onClick={() =>
-                  goBackWithinApp(() => (step === 0 ? goHome() : setStep(step - 1)))
-                }
+                onClick={() => goBackWithinApp(() => (step === 0 ? goHome() : setStep(step - 1)))}
               >
                 <ArrowLeft size={16} /> Back
               </button>
@@ -2253,7 +2323,7 @@ export function DiscoveryExperience() {
             </div>
             <div className="match-summary">
               <div className="match-summary-icon" aria-hidden="true">
-                  <SlidersHorizontal size={17} />
+                <SlidersHorizontal size={17} />
               </div>
               <div>
                 <strong>{preferenceCount} preferences applied</strong>
@@ -2425,9 +2495,7 @@ export function DiscoveryExperience() {
                           </td>
                           <td>{college.location}</td>
                           <td>
-                            <span className="saved-shortlist-discipline">
-                              {college.discipline}
-                            </span>
+                            <span className="saved-shortlist-discipline">{college.discipline}</span>
                           </td>
                           <td>{college.fee}</td>
                           <td>
@@ -2470,9 +2538,7 @@ export function DiscoveryExperience() {
                         </button>
                       </div>
                       <div className="saved-shortlist-card-meta">
-                        <span className="saved-shortlist-discipline">
-                          {college.discipline}
-                        </span>
+                        <span className="saved-shortlist-discipline">{college.discipline}</span>
                         <strong>{college.fee}</strong>
                       </div>
                     </article>
@@ -2485,7 +2551,9 @@ export function DiscoveryExperience() {
                   <Heart size={22} />
                 </span>
                 <h2>Your shortlist is ready to grow</h2>
-                <p>Save a college to compare its location, study area, and estimated tuition here.</p>
+                <p>
+                  Save a college to compare its location, study area, and estimated tuition here.
+                </p>
                 <button
                   type="button"
                   className="button-primary"
@@ -2500,10 +2568,15 @@ export function DiscoveryExperience() {
             )}
 
             {savedColleges.length > 0 && (
-              <section className="saved-shortlist-next" aria-labelledby="saved-shortlist-next-title">
+              <section
+                className="saved-shortlist-next"
+                aria-labelledby="saved-shortlist-next-title"
+              >
                 <div>
                   <p className="saved-shortlist-kicker">Next step</p>
-                  <h2 id="saved-shortlist-next-title">Ready to review your shortlist with an advisor?</h2>
+                  <h2 id="saved-shortlist-next-title">
+                    Ready to review your shortlist with an advisor?
+                  </h2>
                   <p>
                     Get clear guidance on course fit, fees, and the next steps for your preferred
                     colleges.
@@ -2543,8 +2616,12 @@ export function DiscoveryExperience() {
               </section>
               <nav className="site-footer-links" aria-label="Footer navigation">
                 <h3>Important links</h3>
-                <button type="button" onClick={goHome}>Home</button>
-                <button type="button" onClick={() => startQuiz(false)}>Find your matches</button>
+                <button type="button" onClick={goHome}>
+                  Home
+                </button>
+                <button type="button" onClick={() => startQuiz(false)}>
+                  Find your matches
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -2554,7 +2631,9 @@ export function DiscoveryExperience() {
                 >
                   Explore colleges
                 </button>
-                <button type="button" onClick={() => talkToAdvisor()}>Free counselling</button>
+                <button type="button" onClick={openCounsellingPage}>
+                  Free counselling
+                </button>
               </nav>
               <div
                 className="site-footer-map"
@@ -2563,7 +2642,9 @@ export function DiscoveryExperience() {
               >
                 <div className="site-footer-map-grid" aria-hidden="true" />
                 <div className="site-footer-map-card">
-                  <span className="site-footer-map-pin"><MapPin size={18} /></span>
+                  <span className="site-footer-map-pin">
+                    <MapPin size={18} />
+                  </span>
                   <span>
                     <strong>Personal guidance across our supported regions</strong>
                     <small>Andhra Pradesh · Bengaluru · Chennai</small>
@@ -2577,7 +2658,9 @@ export function DiscoveryExperience() {
               </div>
             </div>
             <div className="site-footer-bottom">
-              <span>© {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.</span>
+              <span>
+                © {new Date().getFullYear()} Arthaprakriya Advisors LLP. All rights reserved.
+              </span>
               <span>Personal guidance for better educational choices</span>
             </div>
           </footer>
@@ -2675,7 +2758,11 @@ export function DiscoveryExperience() {
                         </Dialog.Description>
                       </div>
                       <Dialog.Close asChild>
-                        <button type="button" className="course-drawer-close" aria-label="Close courses">
+                        <button
+                          type="button"
+                          className="course-drawer-close"
+                          aria-label="Close courses"
+                        >
                           <X size={21} />
                         </button>
                       </Dialog.Close>
@@ -2720,7 +2807,9 @@ export function DiscoveryExperience() {
                             >
                               <Heart
                                 size={17}
-                                fill={savedCourseNames.includes(course.name) ? "currentColor" : "none"}
+                                fill={
+                                  savedCourseNames.includes(course.name) ? "currentColor" : "none"
+                                }
                                 aria-hidden="true"
                               />
                             </button>
@@ -2744,7 +2833,11 @@ export function DiscoveryExperience() {
                       </button>
                       <Dialog.Title className="course-drawer-title">All Categories</Dialog.Title>
                       <Dialog.Close asChild>
-                        <button type="button" className="course-drawer-close" aria-label="Close categories">
+                        <button
+                          type="button"
+                          className="course-drawer-close"
+                          aria-label="Close categories"
+                        >
                           <X size={21} />
                         </button>
                       </Dialog.Close>
@@ -2777,12 +2870,16 @@ export function DiscoveryExperience() {
                                 setCourseDrawerOpen(false);
                               }}
                             >
-                              <span>Top {selectedDirectoryCourse} Colleges In {city}</span>
+                              <span>
+                                Top {selectedDirectoryCourse} Colleges In {city}
+                              </span>
                               <ChevronRight size={18} aria-hidden="true" />
                             </button>
                           ))}
                         {courseCitiesOpen && courseCities.length === 0 && (
-                          <p className="course-drawer-empty">No matching cities in the current college profiles.</p>
+                          <p className="course-drawer-empty">
+                            No matching cities in the current college profiles.
+                          </p>
                         )}
                       </section>
                       <section>
@@ -2896,13 +2993,17 @@ export function DiscoveryExperience() {
                         </span>
                         <div>
                           <h2>{college.name}</h2>
-                          <p>{college.location} · {college.accreditation}</p>
+                          <p>
+                            {college.location} · {college.accreditation}
+                          </p>
                         </div>
                       </div>
                       <button
                         type="button"
                         className={`save-button ${isSaved ? "saved" : ""}`}
-                        aria-label={isSaved ? `Remove ${college.name} from saved` : `Save ${college.name}`}
+                        aria-label={
+                          isSaved ? `Remove ${college.name} from saved` : `Save ${college.name}`
+                        }
                         aria-pressed={isSaved}
                         onClick={() => toggleSaved(college.id)}
                       >
