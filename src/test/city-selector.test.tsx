@@ -7,11 +7,16 @@ describe("CitySelector", () => {
   it("renders the supported cities in order", () => {
     render(<CitySelector onSelect={vi.fn()} />);
 
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-      "Andhra Pradesh",
-      "Bengaluru (Karnataka)",
-      "Chennai (Tamil Nadu)",
+    expect(
+      screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+    ).toEqual([
+      "Choose Andhra Pradesh",
+      "Choose Bengaluru (Karnataka)",
+      "Choose Chennai (Tamil Nadu)",
     ]);
+    expect(
+      screen.getByText("Tech campuses, management schools, and liberal arts."),
+    ).toBeInTheDocument();
   });
 
   it("reports and highlights the selected city", () => {

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bookmark,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -31,7 +32,6 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import questionVideo1 from "@/assets/question-8061019-720.mp4";
-import graduationHeroImage from "@/assets/pexels-pixabay-267885.webp";
 import questionImage1 from "@/assets/Q1.jpg";
 import questionImage2 from "@/assets/Q2.jpg";
 import questionImage3 from "@/assets/Q3.jpg";
@@ -313,7 +313,10 @@ function CounsellorCarousel() {
             </div>
             <div className="counsellor-card-details">
               <div>
-                <p className="counsellor-name">{counsellor.name}</p>
+                <p className="counsellor-name">
+                  {counsellor.name}
+                  <span className="counsellor-state-inline">{counsellor.initials}</span>
+                </p>
                 <p className="counsellor-state">
                   <MapPin size={13} aria-hidden="true" />
                   {counsellor.state}
@@ -388,8 +391,12 @@ function CollegeLogoMarquee({ inHeader = false }: { inHeader?: boolean }) {
 
 function FeaturedCollegesSection({
   onCollegeSelect,
+  savedIds,
+  onToggleSave,
 }: {
   onCollegeSelect: (collegeId: string) => void;
+  savedIds: string[];
+  onToggleSave: (collegeId: string) => void;
 }) {
   const [disciplineFilter, setDisciplineFilter] = useState<string | null>(null);
   const featuredColleges = colleges
@@ -410,6 +417,15 @@ function FeaturedCollegesSection({
         role="group"
         aria-label="Filter featured colleges by study area"
       >
+        <button
+          type="button"
+          className={disciplineFilter === null ? "active" : ""}
+          aria-pressed={disciplineFilter === null}
+          onClick={() => setDisciplineFilter(null)}
+        >
+          <span className="filter-label-desktop">All study areas</span>
+          <span className="filter-label-mobile">All</span>
+        </button>
         {featuredDisciplines.map((discipline) => (
           <button
             type="button"
@@ -420,7 +436,16 @@ function FeaturedCollegesSection({
               setDisciplineFilter((current) => (current === discipline ? null : discipline))
             }
           >
-            {discipline}
+            <span className="filter-label-desktop">{discipline}</span>
+            <span className="filter-label-mobile">
+              {discipline.startsWith("Engineering")
+                ? "Engineering"
+                : discipline.startsWith("Medical")
+                  ? "Medical"
+                  : discipline.startsWith("Arts")
+                    ? "Arts"
+                    : discipline}
+            </span>
           </button>
         ))}
       </div>
@@ -431,6 +456,7 @@ function FeaturedCollegesSection({
             <col className="top-colleges-col-ranking" />
             <col className="top-colleges-col-location" />
             <col className="top-colleges-col-study-area" />
+            <col className="top-colleges-col-shortlist" />
           </colgroup>
           <thead>
             <tr>
@@ -438,12 +464,13 @@ function FeaturedCollegesSection({
               <th scope="col">Ranking</th>
               <th scope="col">Location</th>
               <th scope="col">Study area</th>
+              <th scope="col">Shortlist</th>
             </tr>
           </thead>
           <tbody>
             {featuredColleges.map((college) => (
               <tr key={college.id}>
-                <td>
+                <td data-label="College">
                   <div className="top-college-identity">
                     <img src={college.image} alt="" loading="lazy" />
                     <button
@@ -455,13 +482,27 @@ function FeaturedCollegesSection({
                     </button>
                   </div>
                 </td>
-                <td>
+                <td data-label="Ranking">
                   <span className="top-college-ranking" aria-label="Ranking not yet provided">
                     —
                   </span>
                 </td>
-                <td>{college.location}</td>
-                <td>{college.discipline}</td>
+                <td data-label="Location">{college.location}</td>
+                <td data-label="Study area">
+                  <span className="top-college-discipline">{college.discipline}</span>
+                </td>
+                <td data-label="Shortlist">
+                  <button
+                    type="button"
+                    className={`top-college-save${savedIds.includes(college.id) ? " is-saved" : ""}`}
+                    aria-label={`${savedIds.includes(college.id) ? "Remove" : "Save"} ${college.name}`}
+                    aria-pressed={savedIds.includes(college.id)}
+                    onClick={() => onToggleSave(college.id)}
+                  >
+                    <Bookmark size={14} aria-hidden="true" />
+                    <span>{savedIds.includes(college.id) ? "Saved" : "Save"}</span>
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -1235,7 +1276,22 @@ export function DiscoveryExperience() {
           </nav>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="mobile-saved-link"
+              onClick={() => openDirectory(true)}
+            >
+              Saved <span>{savedIds.length}</span>
+            </button>
             {renderProfileMenu()}
+            <button
+              type="button"
+              className="button-primary header-cta"
+              onClick={() => talkToAdvisor()}
+            >
+              <Phone size={14} aria-hidden="true" />
+              Free counselling
+            </button>
             <button
               type="button"
               className="mobile-menu"
@@ -1285,6 +1341,16 @@ export function DiscoveryExperience() {
               >
                 <span>Saved shortlist{savedIds.length > 0 ? ` (${savedIds.length})` : ""}</span>
                 <Heart size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setScreen(user ? "profile" : "login");
+                }}
+              >
+                <span>{user ? "My profile" : "Log in or sign up"}</span>
+                <UserRound size={16} />
               </button>
             </nav>
           </div>
@@ -1498,39 +1564,14 @@ export function DiscoveryExperience() {
           {renderStickyHeader()}
           <main className="flex-1">
           {/* Hero Section */}
-          <section className="relative max-w-[1200px] mx-auto px-5 md:px-12 py-12 md:py-20 overflow-hidden">
-            {/* Background line art of arched college corridors with soft copper sun */}
-            <div
-              className="animate-drift-bg absolute right-0 top-6 pointer-events-none opacity-20 overflow-hidden select-none"
-              aria-hidden="true"
-            >
-              <svg width="460" height="460" viewBox="0 0 400 400" fill="none">
-                <circle cx="320" cy="100" r="80" fill="#b9814a" opacity="0.4" />
-                <path
-                  d="M100 400 V220 A80 80 0 0 1 260 220 V400"
-                  stroke="#1f4a3a"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M160 400 V260 A40 40 0 0 1 200 260 V400"
-                  stroke="#1f4a3a"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M40 400 V160 A140 140 0 0 1 320 160 V400"
-                  stroke="#1f4a3a"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center relative z-10">
+          <section className="home-hero-section">
+            <div className="home-hero-grid">
               {/* Left Copy */}
-              <div>
-                <p className="animate-hero-eyebrow text-[#b9814a] font-semibold tracking-widest text-xs uppercase mb-3">
+              <div className="home-hero-copy">
+                <p className="animate-hero-eyebrow home-hero-eyebrow">
                   THOUGHTFUL ADMISSION GUIDANCE
                 </p>
-                <h1 className="animate-hero-headline text-4xl sm:text-5xl lg:text-[68px] font-sans font-bold tracking-tight text-[#14261e] leading-[1.08]">
+                <h1 className="animate-hero-headline home-hero-title">
                   Find the college that{" "}
                   <span className="font-serif italic font-normal text-[#1f4a3a] relative inline-block">
                     shapes
@@ -1538,11 +1579,11 @@ export function DiscoveryExperience() {
                   </span>{" "}
                   your future.
                 </h1>
-                <p className="animate-hero-paragraph text-[#4b5a51] text-base md:text-lg mt-5 mb-8 max-w-lg leading-relaxed">
+                <p className="animate-hero-paragraph home-hero-lede">
                   Tell us what you want to study and your budget. We shortlist colleges that fit,
                   then guide you to admission.
                 </p>
-                <div className="animate-hero-buttons flex flex-col sm:flex-row gap-4">
+                <div className="animate-hero-buttons home-hero-actions">
                   <button
                     type="button"
                     className="hover-btn-lift home-primary-action"
@@ -1563,11 +1604,11 @@ export function DiscoveryExperience() {
               </div>
 
               {/* Right Photo & Floating Card */}
-              <div className="home-hero-visual relative pb-10">
+              <div className="home-hero-visual">
                 <div className="animate-hero-photo home-hero-image rounded-[24px] overflow-hidden border border-[#dfe2d9] shadow-sm aspect-[4/3] relative bg-[#c9e4de]">
                   <img
-                    src={graduationHeroImage}
-                    alt="Graduates celebrating and throwing their graduation caps"
+                    src="/__l5e/assets-v1/80a0d074-98f9-4997-b931-71404375b664/campus-students-walking-poster.webp"
+                    alt="Students walking together through a leafy college campus"
                     width={1280}
                     height={800}
                     decoding="async"
@@ -1587,6 +1628,8 @@ export function DiscoveryExperience() {
           <CitySelector onSelect={selectStudyCity} />
           <FeaturedCollegesSection
             onCollegeSelect={(collegeId) => openDetails(collegeId, "directory")}
+            savedIds={savedIds}
+            onToggleSave={toggleSaved}
           />
 
           {/* How it works Section */}
@@ -1631,14 +1674,12 @@ export function DiscoveryExperience() {
                 ).map(([number, title, detail]) => (
                   <article
                     key={number}
-                    className="home-premium-reveal bg-[#f6f6f1] border border-[#dfe2d9] rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+                    className="home-premium-reveal home-work-step"
                   >
-                    <div>
-                      <span className="font-mono text-[#b9814a] font-semibold text-sm block mb-3">
-                        {number}
-                      </span>
-                      <h3 className="text-lg font-semibold text-[#14261e] mb-2">{title}</h3>
-                      <p className="text-[#4b5a51] text-sm leading-relaxed">{detail}</p>
+                    <span className="home-work-step-number">{number}</span>
+                    <div className="home-work-step-copy">
+                      <h3>{title}</h3>
+                      <p>{detail}</p>
                     </div>
                   </article>
                 ))}

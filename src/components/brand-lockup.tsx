@@ -1,47 +1,42 @@
 export function ButterflyLogo({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <g transform="translate(50 52)">
-        <g>
-          <path
-            d="M -2 -5 C -6 -26, -28 -38, -38 -28 C -46 -20, -40 0, -21 1 C -11 1.5, -5 0, -2 -2 Z"
-            fill="var(--green, #234a3b)"
-          />
-          <path
-            d="M -2 1 C -8 2, -26 4, -30 16 C -33 26, -22 32, -12 25 C -6 20, -3 12, -2 5 Z"
-            fill="var(--green, #234a3b)"
-          />
-        </g>
-        <g>
-          <path
-            d="M 2 -5 C 6 -26, 28 -38, 38 -28 C 46 -20, 40 0, 21 1 C 11 1.5, 5 0, 2 -2 Z"
-            fill="var(--copper, #b08d45)"
-          />
-          <path
-            d="M 2 1 C 8 2, 26 4, 30 16 C 33 26, 22 32, 12 25 C 6 20, 3 12, 2 5 Z"
-            fill="var(--copper, #b08d45)"
-          />
-        </g>
-      </g>
       <path
-        d="M50 38 C51.8 38 52.2 43 51.9 50 C51.6 59 50.8 68 50 69 C49.2 68 48.4 59 48.1 50 C47.8 43 48.2 38 50 38 Z"
-        fill="var(--green, #234a3b)"
+        d="M47 48C39 44 31 39 26 29 21 19 12 13 7 19 2 26 8 39 15 44 23 50 34 50 47 53Z"
+        fill="var(--green, #173c2d)"
       />
-      <circle cx="50" cy="36.5" r="2.2" fill="var(--green, #234a3b)" />
       <path
-        d="M49 35.5 C46.5 29.5, 42.5 25.5, 38.5 23.5"
-        stroke="var(--green, #234a3b)"
-        strokeWidth="1.35"
+        d="M46 56C36 57 29 62 21 69 14 75 13 84 19 87 27 91 37 83 42 74 45 68 47 62 48 57Z"
+        fill="var(--green, #173c2d)"
+      />
+      <path
+        d="M53 48C61 44 69 39 74 29 79 19 88 13 93 19 98 26 92 39 85 44 77 50 66 50 53 53Z"
+        fill="var(--copper, #c99a3b)"
+      />
+      <path
+        d="M54 56C64 57 71 62 79 69 86 75 87 84 81 87 73 91 63 83 58 74 55 68 53 62 52 57Z"
+        fill="var(--copper, #c99a3b)"
+      />
+      <path
+        d="M9 42C21 37 34 39 48 48M17 79C25 69 37 65 48 57M91 42C79 37 66 39 52 48M83 79C75 69 63 65 52 57"
+        stroke="var(--paper, #f8f8f2)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M48 44C45 34 40 27 34 22M52 44C55 34 60 27 66 22"
+        stroke="var(--green, #173c2d)"
+        strokeWidth="2.5"
         strokeLinecap="round"
       />
+      <circle cx="33" cy="21" r="2.5" fill="var(--green, #173c2d)" />
+      <circle cx="67" cy="21" r="2.5" fill="var(--green, #173c2d)" />
       <path
-        d="M51 35.5 C53.5 29.5, 57.5 25.5, 61.5 23.5"
-        stroke="var(--green, #234a3b)"
-        strokeWidth="1.35"
-        strokeLinecap="round"
+        d="M50 43C54 43 54 49 53 55 52 63 52 74 50 79 48 74 48 63 47 55 46 49 46 43 50 43Z"
+        fill="var(--green, #173c2d)"
       />
-      <circle cx="38.5" cy="23.5" r="1.2" fill="var(--green, #234a3b)" />
-      <circle cx="61.5" cy="23.5" r="1.2" fill="var(--green, #234a3b)" />
+      <circle cx="50" cy="42" r="3" fill="var(--green, #173c2d)" />
     </svg>
   );
 }

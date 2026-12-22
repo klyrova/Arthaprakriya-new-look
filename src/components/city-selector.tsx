@@ -1,4 +1,5 @@
 import { useState, type ComponentType, type SVGProps } from "react";
+import { ArrowRight } from "lucide-react";
 
 import "./city-selector.css";
 
@@ -8,6 +9,8 @@ type LandmarkIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 type CityOption = {
   name: SupportedCity;
+  description: string;
+  shortDescription: string;
   Icon: LandmarkIcon;
 };
 
@@ -56,9 +59,24 @@ function ChennaiGopuramIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 const cities: CityOption[] = [
-  { name: "Andhra Pradesh", Icon: AmaravatiStupaIcon },
-  { name: "Bengaluru (Karnataka)", Icon: VidhanaSoudhaIcon },
-  { name: "Chennai (Tamil Nadu)", Icon: ChennaiGopuramIcon },
+  {
+    name: "Andhra Pradesh",
+    description: "Regional engineering, medical, and degree institutions.",
+    shortDescription: "Engineering & degree colleges",
+    Icon: AmaravatiStupaIcon,
+  },
+  {
+    name: "Bengaluru (Karnataka)",
+    description: "Tech campuses, management schools, and liberal arts.",
+    shortDescription: "Tech, management & liberal arts",
+    Icon: VidhanaSoudhaIcon,
+  },
+  {
+    name: "Chennai (Tamil Nadu)",
+    description: "Health sciences, research universities, and engineering.",
+    shortDescription: "Health sciences & engineering",
+    Icon: ChennaiGopuramIcon,
+  },
 ];
 
 export function CitySelector({ onSelect }: { onSelect: (city: SupportedCity) => void }) {
@@ -72,9 +90,17 @@ export function CitySelector({ onSelect }: { onSelect: (city: SupportedCity) => 
   return (
     <section className="city-selector-section" aria-labelledby="city-selector-title">
       <div className="city-selector-content">
-        <h2 id="city-selector-title">Choose your city</h2>
+        <div className="city-selector-heading">
+          <h2 id="city-selector-title">Choose your city</h2>
+          <p className="city-selector-description-desktop">
+            Select a region to filter featured colleges and local advisors.
+          </p>
+          <p className="city-selector-description-mobile">
+            Tap a region to filter featured colleges.
+          </p>
+        </div>
         <div className="city-selector-grid">
-          {cities.map(({ name, Icon }) => (
+          {cities.map(({ name, description, shortDescription, Icon }) => (
             <button
               type="button"
               className={`city-selector-card${selectedCity === name ? " is-selected" : ""}`}
@@ -83,8 +109,19 @@ export function CitySelector({ onSelect }: { onSelect: (city: SupportedCity) => 
               aria-label={`Choose ${name}`}
               aria-pressed={selectedCity === name}
             >
-              <Icon className="city-selector-icon" aria-hidden="true" focusable="false" />
-              <span className="city-selector-name">{name}</span>
+              <span className="city-selector-icon-wrap">
+                <Icon className="city-selector-icon" aria-hidden="true" focusable="false" />
+              </span>
+              <span className="city-selector-copy">
+                <span className="city-selector-name">{name}</span>
+                <span className="city-selector-description city-selector-description-full">
+                  {description}
+                </span>
+                <span className="city-selector-description city-selector-description-short">
+                  {shortDescription}
+                </span>
+              </span>
+              <ArrowRight className="city-selector-arrow" size={18} aria-hidden="true" />
             </button>
           ))}
         </div>

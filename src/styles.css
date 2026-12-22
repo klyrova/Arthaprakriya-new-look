@@ -6267,3 +6267,1119 @@ button.connect-row {
   }
 }
 
+.home-hero-section {
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 38px clamp(16px, 5vw, 72px);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.home-hero-copy {
+  min-width: 0;
+}
+
+.home-hero-eyebrow {
+  margin: 0 0 12px;
+  color: #a97843;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.home-hero-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(36px, 4.2vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.home-hero-title > span:first-of-type {
+  color: var(--green);
+}
+
+.home-hero-lede {
+  max-width: 490px;
+  margin: 16px 0 20px;
+  color: var(--muted-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-hero-actions .home-primary-action,
+.home-hero-actions .home-secondary-action {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.home-hero-visual {
+  min-width: 0;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.home-hero-image {
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+}
+
+.home-hero-image img {
+  object-position: center;
+}
+
+.home-hero-quote {
+  left: 16px;
+  bottom: -2px;
+  width: min(300px, calc(100% - 32px));
+  padding: 12px 16px;
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 38, 30, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.home-hero-quote span {
+  margin-bottom: 3px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.home-hero-quote p {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.05;
+}
+
+.home-featured-colleges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin: 0;
+  padding-top: 30px;
+  padding-bottom: 34px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--sage) 55%, white);
+}
+
+.home-featured-colleges .top-colleges-panel-heading {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.home-featured-colleges h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.home-featured-colleges .top-colleges-disciplines {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0 2px;
+  gap: 7px;
+}
+
+.home-featured-colleges .top-colleges-disciplines button {
+  min-height: 34px;
+  padding: 0 12px;
+  background: white;
+  font-size: 11px;
+}
+
+.home-featured-colleges .top-colleges-disciplines button.active {
+  background: var(--green);
+  color: white;
+}
+
+.filter-label-mobile {
+  display: none;
+}
+
+.home-featured-colleges .top-colleges-table-wrap,
+.home-featured-colleges .top-colleges-disclaimer {
+  grid-column: 1 / -1;
+}
+
+.home-featured-colleges .top-colleges-table-wrap {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.home-featured-colleges .top-colleges-table {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.home-featured-colleges .top-colleges-col-name {
+  width: 38%;
+}
+
+.home-featured-colleges .top-colleges-col-ranking {
+  width: 10%;
+}
+
+.home-featured-colleges .top-colleges-col-location {
+  width: 20%;
+}
+
+.home-featured-colleges .top-colleges-col-study-area {
+  width: 20%;
+}
+
+.home-featured-colleges .top-colleges-col-shortlist {
+  width: 12%;
+}
+
+.home-featured-colleges .top-colleges-table th,
+.home-featured-colleges .top-colleges-table td {
+  padding: 10px 12px;
+  border-right: 0;
+  font-size: 11px;
+}
+
+.home-featured-colleges .top-colleges-table th {
+  font-size: 10px;
+}
+
+.home-featured-colleges .top-college-identity {
+  gap: 10px;
+}
+
+.home-featured-colleges .top-college-identity img {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+}
+
+.home-featured-colleges .top-college-name {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.top-college-discipline {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--ink);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.top-college-save {
+  min-height: 28px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.top-college-save.is-saved {
+  border-color: var(--green);
+  background: var(--sage);
+  color: var(--green);
+}
+
+.home-how-section {
+  padding-top: 36px !important;
+  padding-bottom: 38px !important;
+  background: color-mix(in oklab, var(--sage) 32%, white) !important;
+}
+
+.home-how-section h2 {
+  margin-bottom: 20px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.home-how-section .grid {
+  gap: 12px;
+}
+
+.home-work-step {
+  min-width: 0;
+  min-height: 112px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  transition: transform 0.2s ease;
+}
+
+.home-work-step:hover {
+  transform: translateY(-2px);
+}
+
+.home-work-step-number {
+  min-width: 28px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--green);
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.home-work-step-copy h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.home-work-step-copy p {
+  margin: 4px 0 0;
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.counsellor-state-inline {
+  display: none;
+}
+
+.site-footer {
+  margin-top: 0;
+  background: #28312d;
+}
+
+.site-footer-map {
+  min-height: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+}
+
+.site-footer-map-grid,
+.site-footer-map-route {
+  display: none;
+}
+
+.site-footer-map-card {
+  position: relative;
+  inset: auto;
+  max-width: none;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  background: transparent;
+  color: white;
+  box-shadow: none;
+}
+
+.site-footer-map-card small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.site-footer-map-caption {
+  position: relative;
+  inset: auto;
+  padding-top: 12px;
+  text-shadow: none;
+}
+
+.site-footer-map-caption strong {
+  font-size: 20px;
+}
+
+.mobile-saved-link {
+  display: none;
+}
+
+body:has(.page-shell) .float-dock {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .site-header {
+    background: #f8f8f3;
+    border-bottom: 1px solid #d9e0d9;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-link {
+    color: #53635a;
+    font-size: 15px;
+  }
+
+  .nav-link.active,
+  .nav-link:hover {
+    color: #214a3a;
+  }
+
+  .nav-link::after {
+    height: 2px;
+  }
+
+  .header-profile-trigger {
+    border-color: #e2e7e1;
+    border-radius: 999px;
+    background: #fff;
+  }
+}
+
+@media (min-width: 1200px) {
+  .site-header-inner {
+    height: 82px;
+  }
+
+  .brand-mark {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand-text strong {
+    font-size: 18px;
+  }
+
+  .brand-text small {
+    font-size: 12px;
+  }
+
+  .desktop-nav {
+    gap: 38px;
+  }
+
+  .nav-link {
+    font-size: 17px;
+  }
+
+  .header-profile-trigger {
+    width: 52px;
+    height: 52px;
+  }
+
+  .header-cta {
+    min-height: 54px;
+    padding: 0 24px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .site-header-inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .desktop-nav {
+    display: flex;
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-size: 11px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-cta {
+    display: inline-flex;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .header-profile-trigger {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mobile-menu,
+  .mobile-saved-link,
+  .mobile-nav-drawer {
+    display: none;
+  }
+
+  .home-how-section .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .home-work-step {
+    min-height: 130px;
+    padding: 12px;
+  }
+
+  .home-work-step-copy h3 {
+    font-size: 12px;
+  }
+
+  .home-work-step-copy p {
+    font-size: 10px;
+  }
+
+  .counsellor-support-wrap {
+    padding: 0 16px;
+  }
+
+  .counsellor-support-panel {
+    grid-template-columns: minmax(220px, 0.82fr) minmax(0, 1.18fr);
+    gap: 18px;
+    padding: 24px 20px;
+  }
+
+  .counsellor-support-copy h3 {
+    font-size: 38px;
+  }
+
+  .counsellor-card {
+    height: 230px;
+    flex-basis: calc((100% - 24px) / 3);
+  }
+
+  .counsellor-portrait {
+    height: 145px;
+  }
+
+  .counsellor-card-details {
+    min-height: 84px;
+    padding: 12px 9px;
+  }
+
+  .counsellor-name {
+    font-size: 13px;
+  }
+
+  .counsellor-call {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-header-inner {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-text strong {
+    font-size: 15px;
+  }
+
+  .brand-text small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .desktop-nav,
+  .header-profile-menu,
+  .header-cta {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .mobile-saved-link {
+    min-height: 40px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--sage);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-saved-link span {
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: white;
+    font-size: 10px;
+  }
+
+  .mobile-menu {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .admissions-marquee {
+    min-height: 36px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .admissions-marquee-badge {
+    min-height: 36px;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 10px 0 16px;
+    border-right: 0;
+    font-size: 10px;
+  }
+
+  .admissions-marquee-badge strong {
+    display: none;
+  }
+
+  .admissions-marquee-group span:first-child::before {
+    content: "Admissions Open 2027–28 · ";
+  }
+
+  .admissions-marquee-window {
+    border-top: 0;
+  }
+
+  .admissions-marquee-group {
+    height: 36px;
+    gap: 12px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .home-hero-section {
+    padding: 30px 16px 32px;
+  }
+
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .home-hero-eyebrow {
+    margin-bottom: 12px;
+    font-size: 11px;
+  }
+
+  .home-hero-title {
+    max-width: 520px;
+    font-size: clamp(34px, 9.2vw, 40px);
+    line-height: 0.98;
+  }
+
+  .home-hero-lede {
+    margin: 16px 0 18px;
+    font-size: 15px;
+    line-height: 1.52;
+  }
+
+  .home-hero-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .home-hero-actions .home-primary-action,
+  .home-hero-actions .home-secondary-action {
+    width: 100%;
+    min-height: 48px;
+    height: 48px;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .home-hero-visual {
+    padding: 0;
+  }
+
+  .home-hero-image {
+    aspect-ratio: 16 / 9;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .home-hero-quote {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: -1px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 0 0 16px 16px;
+    box-shadow: none;
+  }
+
+  .home-hero-quote p {
+    font-size: 18px;
+  }
+
+  .home-featured-colleges {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 16px 30px;
+  }
+
+  .home-featured-colleges .top-colleges-panel-heading,
+  .home-featured-colleges .top-colleges-disciplines {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .home-featured-colleges h2 {
+    font-size: 27px;
+  }
+
+  .home-featured-colleges .top-colleges-disciplines {
+    margin: 12px 0 0;
+    gap: 7px;
+  }
+
+  .home-featured-colleges .top-colleges-disciplines button {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  .filter-label-desktop {
+    display: none;
+  }
+
+  .filter-label-mobile {
+    display: inline;
+  }
+
+  .home-featured-colleges .top-colleges-table-wrap {
+    margin-top: 12px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .home-featured-colleges .top-colleges-table,
+  .home-featured-colleges .top-colleges-table tbody {
+    display: block;
+    width: 100%;
+    background: transparent;
+  }
+
+  .home-featured-colleges .top-colleges-table thead {
+    display: none;
+  }
+
+  .home-featured-colleges .top-colleges-table tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .home-featured-colleges .top-colleges-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: white;
+  }
+
+  .home-featured-colleges .top-colleges-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .home-featured-colleges .top-colleges-table td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .home-featured-colleges .top-colleges-table td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: end;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  .home-featured-colleges .top-colleges-table td:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 4px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted-ink);
+  }
+
+  .home-featured-colleges .top-colleges-table td:nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+    padding-top: 8px;
+  }
+
+  .home-featured-colleges .top-colleges-table td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .home-featured-colleges .top-college-identity img {
+    display: none;
+  }
+
+  .home-featured-colleges .top-college-name {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .top-college-discipline {
+    padding: 5px 9px;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .top-college-save {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .top-college-save span {
+    display: none;
+  }
+
+  .home-featured-colleges .top-colleges-disclaimer {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .home-how-section {
+    padding: 30px 16px 32px !important;
+  }
+
+  .home-how-section h2 {
+    margin-bottom: 18px;
+    font-size: 27px;
+  }
+
+  .home-how-section .grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .home-work-step {
+    min-height: 0;
+    padding: 16px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .home-work-step-number {
+    min-width: 36px;
+    margin-top: 1px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .home-work-step-copy h3 {
+    font-size: 15px;
+  }
+
+  .home-work-step-copy p {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .counsellor-support-wrap {
+    margin: 0;
+    padding: 0;
+  }
+
+  .counsellor-support-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 32px 16px;
+    gap: 20px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .counsellor-support-copy {
+    display: contents;
+  }
+
+  .counsellor-support-kicker {
+    order: 1;
+  }
+
+  .counsellor-support-copy h3 {
+    order: 2;
+  }
+
+  .counsellor-support-lede {
+    order: 3;
+  }
+
+  .counsellor-happy-count {
+    order: 4;
+  }
+
+  .counsellor-carousel {
+    order: 5;
+  }
+
+  .counsellor-support-cta {
+    order: 6;
+  }
+
+  .counsellor-support-kicker {
+    margin-bottom: 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .counsellor-support-kicker span {
+    display: none;
+  }
+
+  .counsellor-support-copy h3 {
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .counsellor-support-copy h3 em {
+    color: white;
+  }
+
+  .counsellor-support-lede {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .counsellor-happy-count {
+    margin-top: 16px;
+    padding-top: 0;
+    border-top: 0;
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+    column-gap: 8px;
+  }
+
+  .counsellor-happy-count svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .counsellor-happy-count strong {
+    font-family: inherit;
+    font-size: 16px;
+  }
+
+  .counsellor-happy-count span {
+    font-size: 12px;
+  }
+
+  .counsellor-carousel {
+    width: 100%;
+  }
+
+  .counsellor-rail {
+    flex-direction: column;
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .counsellor-card {
+    width: 100%;
+    height: auto;
+    min-height: 88px;
+    flex: none;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 9px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+  }
+
+  .counsellor-portrait {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+  }
+
+  .counsellor-portrait::after {
+    display: none;
+  }
+
+  .counsellor-state-badge {
+    display: none;
+  }
+
+  .counsellor-card-details {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    border-radius: 0;
+  }
+
+  .counsellor-card-details::before {
+    display: none;
+  }
+
+  .counsellor-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .counsellor-state-inline {
+    width: 28px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #f6c453;
+    color: #173c2d;
+    font-size: 10px;
+  }
+
+  .counsellor-state {
+    margin-top: 3px;
+    color: var(--muted-ink);
+    font-size: 12px;
+  }
+
+  .counsellor-call {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    margin-left: auto;
+    background: var(--green);
+  }
+
+  .counsellor-carousel-controls {
+    display: none;
+  }
+
+  .counsellor-support-cta {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    justify-content: center;
+    background: #ffba43;
+    color: #3b2b0a;
+  }
+
+  .site-footer {
+    margin-top: 0;
+    padding: 28px 16px 0;
+  }
+
+  .site-footer-main {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-bottom: 20px;
+  }
+
+  .site-footer-kicker {
+    margin-bottom: 4px;
+    color: #9dc8b2;
+  }
+
+  .site-footer-contact h2 {
+    margin-bottom: 12px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 28px;
+  }
+
+  .site-footer-contact-label,
+  .site-footer-note,
+  .site-footer-map,
+  .site-footer-links h3,
+  .site-footer-links button svg,
+  .site-footer-bottom span:nth-child(2) {
+    display: none;
+  }
+
+  .site-footer-email {
+    color: #ffba43;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .site-footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 8px;
+    padding: 18px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .site-footer-links button {
+    color: rgba(246, 247, 248, 0.75);
+    font-size: 14px;
+  }
+
+  .site-footer-bottom {
+    min-height: 64px;
+    padding: 12px 0;
+    font-size: 12px;
+  }
+
+}
+
