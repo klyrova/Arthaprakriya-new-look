@@ -31,7 +31,6 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import questionVideo1 from "@/assets/question-8061019-720.mp4";
 import marqueeApollo from "@/assets/marquee-apollo.jpg";
 import marqueeNh from "@/assets/marquee-nh.png";
 import marqueeBms from "@/assets/marquee-bms.png";
@@ -41,6 +40,8 @@ import marqueeSiddhartha from "@/assets/marquee-siddhartha.jpg";
 import marqueeVemu from "@/assets/marquee-vemu.jpg";
 import marqueeSvce from "@/assets/marquee-svce.png";
 import marqueeMits from "@/assets/marquee-mits.jfif";
+import loadingBackground from "@/assets/images/pexels-clmcdk-fejcn-2057437867-29646491.jpg";
+import loadingButterflyLogo from "@/assets/images/arthaprakriya-butterfly-logo-transparent.png";
 import { AdvisorCounsellingPage, useAdvisorForm } from "@/components/advisor-form";
 import { useAuth } from "@/components/auth-hooks";
 import { LoginPage } from "@/components/auth/login-page";
@@ -893,7 +894,7 @@ export function DiscoveryExperience() {
       () => setLoadingLine((line) => (line + 1) % loadMessages.length),
       850,
     );
-    const timeout = window.setTimeout(() => setScreen("results"), 3000);
+    const timeout = window.setTimeout(() => setScreen("results"), 5000);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(timeout);
@@ -2342,19 +2343,15 @@ export function DiscoveryExperience() {
   if (screen === "loading") {
     return (
       <main className="loading-screen">
-        <video
-          className="loading-background-video"
-          src={questionVideo1}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
+        <img
+          className="loading-background-image"
+          src={loadingBackground}
+          alt=""
           aria-hidden="true"
         />
         <div className="loading-brand">
           <span className="loading-brand-mark" aria-hidden="true">
-            <ButterflyLogo size={24} />
+            <img className="loading-brand-logo" src={loadingButterflyLogo} alt="" />
           </span>
           <span className="loading-brand-copy">
             <strong>Arthaprakriya</strong>

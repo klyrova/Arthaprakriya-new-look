@@ -2076,13 +2076,27 @@ a.button-primary {
   justify-content: center;
   padding: 30px 5vw;
   overflow: hidden;
+  isolation: isolate;
 }
-.loading-background-video {
+.loading-background-image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: 0;
+}
+.loading-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 34, 29, 0.62) 0%,
+    rgba(12, 34, 29, 0.4) 52%,
+    rgba(12, 34, 29, 0.54) 100%
+  );
 }
 .loading-brand {
   position: absolute;
@@ -2099,12 +2113,12 @@ a.button-primary {
   height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  border-radius: 50%;
-  background: rgba(16, 49, 39, 0.72);
-  --green: #ffffff;
-  --copper: #d7bd88;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.loading-brand-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .loading-brand-copy {
   display: flex;
@@ -2125,7 +2139,7 @@ a.button-primary {
 }
 .loading-center {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5395,7 +5409,7 @@ button.connect-row {
     left: 16px;
     top: 16px;
   }
-  .loading-background-video {
+  .loading-background-image {
     object-position: center;
   }
   .loading-center {
