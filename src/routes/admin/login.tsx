@@ -41,7 +41,13 @@ function AdminLogin() {
 
     if (signInError) {
       setSubmitting(false);
-      setError(signInError.message || "We couldn't sign you in. Check your credentials.");
+      if (signInError.status === 401 || signInError.status === 400) {
+        setError(
+          "Supabase rejected these credentials. Verify the email/password and confirm Email/Password sign-in is enabled in Supabase Authentication.",
+        );
+      } else {
+        setError(signInError.message || "We couldn't sign in. Please try again.");
+      }
       return;
     }
 

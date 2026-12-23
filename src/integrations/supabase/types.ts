@@ -45,6 +45,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_profiles: {
+        Row: { id: string; role: string; full_name: string | null; created_at: string };
+        Insert: { id: string; role?: string; full_name?: string | null; created_at?: string };
+        Update: { id?: string; role?: string; full_name?: string | null; created_at?: string };
+        Relationships: [];
+      };
+      states: {
+        Row: { id: string; name: string; sort_order: number; is_active: boolean; created_at: string };
+        Insert: { id?: string; name: string; sort_order?: number; is_active?: boolean; created_at?: string };
+        Update: { id?: string; name?: string; sort_order?: number; is_active?: boolean; created_at?: string };
+        Relationships: [];
+      };
+      cities: {
+        Row: { id: string; state_id: string | null; name: string; sort_order: number; is_active: boolean };
+        Insert: { id?: string; state_id?: string | null; name: string; sort_order?: number; is_active?: boolean };
+        Update: { id?: string; state_id?: string | null; name?: string; sort_order?: number; is_active?: boolean };
+        Relationships: [];
+      };
+      categories: {
+        Row: { id: string; name: string; sort_order: number; is_active: boolean };
+        Insert: { id?: string; name: string; sort_order?: number; is_active?: boolean };
+        Update: { id?: string; name?: string; sort_order?: number; is_active?: boolean };
+        Relationships: [];
+      };
+      colleges: {
+        Row: {
+          id: string; name: string; slug: string | null; city_id: string | null; location_text: string | null;
+          category_id: string | null; overview: string | null; fee: string | null; annual_fee_lakhs: number | null;
+          duration: string | null; accreditation: string | null; website: string | null; is_published: boolean;
+          sort_order: number; created_at: string; updated_at: string;
+        };
+        Insert: {
+          id?: string; name: string; slug?: string | null; city_id?: string | null; location_text?: string | null;
+          category_id?: string | null; overview?: string | null; fee?: string | null; annual_fee_lakhs?: number | null;
+          duration?: string | null; accreditation?: string | null; website?: string | null; is_published?: boolean;
+          sort_order?: number; created_at?: string; updated_at?: string;
+        };
+        Update: {
+          id?: string; name?: string; slug?: string | null; city_id?: string | null; location_text?: string | null;
+          category_id?: string | null; overview?: string | null; fee?: string | null; annual_fee_lakhs?: number | null;
+          duration?: string | null; accreditation?: string | null; website?: string | null; is_published?: boolean;
+          sort_order?: number; created_at?: string; updated_at?: string;
+        };
+        Relationships: [];
+      };
+      college_images: {
+        Row: { id: string; college_id: string; storage_path: string; alt_text: string | null; caption: string | null; sort_order: number | null };
+        Insert: { id?: string; college_id: string; storage_path: string; alt_text?: string | null; caption?: string | null; sort_order?: number | null };
+        Update: { id?: string; college_id?: string; storage_path?: string; alt_text?: string | null; caption?: string | null; sort_order?: number | null };
+        Relationships: [];
+      };
+      courses: {
+        Row: { id: string; title: string; slug: string | null; category_id: string | null; duration: string | null; fee: string | null; annual_fee_lakhs: number | null; description: string | null; is_published: boolean; sort_order: number; created_at: string };
+        Insert: { id?: string; title: string; slug?: string | null; category_id?: string | null; duration?: string | null; fee?: string | null; annual_fee_lakhs?: number | null; description?: string | null; is_published?: boolean; sort_order?: number; created_at?: string };
+        Update: { id?: string; title?: string; slug?: string | null; category_id?: string | null; duration?: string | null; fee?: string | null; annual_fee_lakhs?: number | null; description?: string | null; is_published?: boolean; sort_order?: number; created_at?: string };
+        Relationships: [];
+      };
+      college_courses: {
+        Row: { college_id: string; course_id: string };
+        Insert: { college_id: string; course_id: string };
+        Update: { college_id?: string; course_id?: string };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;

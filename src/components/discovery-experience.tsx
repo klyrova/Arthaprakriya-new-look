@@ -56,13 +56,13 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { counsellors } from "@/lib/counsellors";
 import type { ProfileChanges, SignupCredentials } from "@/lib/auth-service";
 import {
-  colleges,
   getPersonalizedMatches,
   questions,
   courseOptionsByStream,
   supportedRegionOptions,
   type CollegeProfile,
 } from "@/lib/colleges";
+import { fetchPublicColleges } from "@/lib/public-cms";
 import { getProtectedScreenDecision, type ProtectedScreen } from "@/lib/protected-screen";
 
 type Screen =
@@ -137,7 +137,6 @@ function mergeScreenHistoryState(state: unknown, navigation: ScreenHistoryState)
 
 const SAVED_STORAGE_KEY = "arthaprakriya_saved_colleges";
 
-const featuredDisciplines = [...new Set(colleges.map((college) => college.discipline))];
 const courseDirectoryItems: CourseDirectoryItem[] = [
   { name: "B.Tech", disciplines: ["Engineering & Technology"] },
   { name: "MBA", disciplines: ["Business & Management"] },
@@ -429,12 +428,15 @@ function FeaturedCollegesSection({
   onCollegeSelect,
   savedIds,
   onToggleSave,
+  colleges,
 }: {
   onCollegeSelect: (collegeId: string) => void;
   savedIds: string[];
   onToggleSave: (collegeId: string) => void;
+  colleges: CollegeProfile[];
 }) {
   const [disciplineFilter, setDisciplineFilter] = useState<string | null>(null);
+  const featuredDisciplines = [...new Set(colleges.map((college) => college.discipline))];
   const featuredColleges = colleges
     .filter((college) => disciplineFilter === null || college.discipline === disciplineFilter)
     .slice(0, 10);
@@ -769,7 +771,9 @@ export function DiscoveryExperience() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [preferredSubject, setPreferredSubject] = useState("");
-  const [selectedCollegeId, setSelectedCollegeId] = useState<string>(colleges[0]?.id ?? "");
+  const [colleges, setColleges] = useState<CollegeProfile[]>([]);
+  const [publicCmsError, setPublicCmsError] = useState("");
+  const [selectedCollegeId, setSelectedCollegeId] = useState<string>("");
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [comparedIds, setComparedIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -799,6 +803,23 @@ export function DiscoveryExperience() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stickyHeaderRef = useRef<HTMLElement>(null);
   const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicColleges()
+      .then((rows) => {
+        if (!active) return;
+        setColleges(rows);
+        setSelectedCollegeId((current) => current || rows[0]?.id || "");
+      })
+      .catch((error) => {
+        if (!active) return;
+        setPublicCmsError(error instanceof Error ? error.message : "Could not load colleges.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const openAdvisorForm = useAdvisorForm();
 
@@ -1849,6 +1870,7 @@ export function DiscoveryExperience() {
 
             <CitySelector onSelect={selectStudyCity} />
             <FeaturedCollegesSection
+              colleges={colleges}
               onCollegeSelect={(collegeId) => openDetails(collegeId, "directory")}
               savedIds={savedIds}
               onToggleSave={toggleSaved}
@@ -3133,6 +3155,11 @@ export function DiscoveryExperience() {
             <p className="eyebrow">Verified profiles</p>
             <h1>Explore colleges</h1>
           </section>
+          {publicCmsError && (
+            <div className="directory-empty" role="alert">
+              <p>College profiles could not be loaded: {publicCmsError}</p>
+            </div>
+          )}
 
           <div className="directory-tools">
             <label className="search-field">

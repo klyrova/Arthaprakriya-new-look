@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { colleges } from "@/lib/colleges";
+import { CollegesCitiesAdmin } from "@/components/admin/colleges-cities-admin";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/")({
@@ -408,50 +409,7 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
           </>
         )}
 
-        {activeSection === "Colleges" && (
-          <section className="admin-module-page">
-            <div className="admin-module-heading">
-              <p>DIRECTORY MANAGEMENT</p>
-              <h1>Colleges &amp; Cities</h1>
-              <span>Add or edit partner institutions and South India cities synced to the public directory.</span>
-            </div>
-            <div className="admin-module-summary">
-              <article><span>Partner Colleges</span><strong>{collegeRows.length}</strong></article>
-              <article><span>Active Cities</span><strong>{cities.length}</strong></article>
-            </div>
-            <div className="admin-college-layout">
-              <form className="admin-module-card admin-college-form" onSubmit={(event) => { event.preventDefault(); addCollege(); }}>
-                <h2>Add New College</h2>
-                <label>College Name<input value={collegeForm.name} onChange={(e) => setCollegeForm({ ...collegeForm, name: e.target.value })} placeholder="e.g. Atria Institute of Technology" /></label>
-                <label>City; State<input value={collegeForm.city} onChange={(e) => setCollegeForm({ ...collegeForm, city: e.target.value })} placeholder="e.g. Bengaluru, Karnataka" /></label>
-                <label>Primary Study Area<select value={collegeForm.discipline} onChange={(e) => setCollegeForm({ ...collegeForm, discipline: e.target.value })}>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
-                <div className="admin-form-grid">
-                  <label>Annual Fee Range<input value={collegeForm.fee} onChange={(e) => setCollegeForm({ ...collegeForm, fee: e.target.value })} placeholder="₹1.8L – ₹2.4L / yr" /></label>
-                  <label>Accreditation<input value={collegeForm.accreditation} onChange={(e) => setCollegeForm({ ...collegeForm, accreditation: e.target.value })} placeholder="NAAC A+" /></label>
-                </div>
-                <button type="submit">Save College</button>
-              </form>
-              <div className="admin-module-card admin-colleges-list">
-                <div className="admin-module-list-heading">
-                  <h2>Listed Colleges</h2><span>{collegeRows.length} shown</span>
-                </div>
-                <input className="admin-module-search" value={collegeSearch} onChange={(e) => setCollegeSearch(e.target.value)} placeholder="Filter by college name or city..." />
-                {collegeRows.filter((college) => `${college.name} ${college.city}`.toLowerCase().includes(collegeSearch.toLowerCase())).map((college) => (
-                  <article className="admin-college-row" key={college.id}>
-                    <div><h3>{college.name}</h3><p>{college.city}</p><strong>{college.discipline}</strong></div>
-                    <div className="admin-college-row-meta"><span>{college.accreditation}</span><strong>{college.fee}</strong></div>
-                    <div className="admin-row-actions"><button type="button">Edit</button><button type="button" onClick={() => setCollegeRows((rows) => rows.filter((row) => row.id !== college.id))}>Delete</button></div>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <div className="admin-module-card admin-cities-card">
-              <h2>Cities &amp; States</h2>
-              <div className="admin-city-add"><input placeholder="City (eg. Mysuru)" /><input placeholder="State (eg. Karnataka)" /><button type="button" onClick={() => setCities((rows) => [...rows, "Mysuru, Karnataka"])}>Add City</button></div>
-              <div className="admin-city-chips">{cities.map((city) => <button type="button" key={city} onClick={() => setCities((rows) => rows.filter((row) => row !== city))}>{city} ×</button>)}</div>
-            </div>
-          </section>
-        )}
+        {activeSection === "Colleges" && <CollegesCitiesAdmin />}
 
         {activeSection === "Courses" && (
           <section className="admin-module-page">

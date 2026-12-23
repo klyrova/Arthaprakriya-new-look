@@ -1,9 +1,10 @@
-import { useState, type ComponentType, type SVGProps } from "react";
+import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { ArrowRight } from "lucide-react";
+import { fetchPublicCities } from "@/lib/public-cms";
 
 import "./city-selector.css";
 
-export type SupportedCity = "Andhra Pradesh" | "Bengaluru (Karnataka)" | "Chennai (Tamil Nadu)";
+export type SupportedCity = string;
 
 type LandmarkIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -58,29 +59,32 @@ function ChennaiGopuramIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-const cities: CityOption[] = [
-  {
-    name: "Andhra Pradesh",
-    description: "Regional engineering, medical, and degree institutions.",
-    shortDescription: "Engineering & degree colleges",
-    Icon: AmaravatiStupaIcon,
-  },
-  {
-    name: "Bengaluru (Karnataka)",
-    description: "Tech campuses, management schools, and liberal arts.",
-    shortDescription: "Tech, management & liberal arts",
-    Icon: VidhanaSoudhaIcon,
-  },
-  {
-    name: "Chennai (Tamil Nadu)",
-    description: "Health sciences, research universities, and engineering.",
-    shortDescription: "Health sciences & engineering",
-    Icon: ChennaiGopuramIcon,
-  },
-];
-
 export function CitySelector({ onSelect }: { onSelect: (city: SupportedCity) => void }) {
   const [selectedCity, setSelectedCity] = useState<SupportedCity | null>(null);
+  const [cities, setCities] = useState<CityOption[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicCities()
+      .then((rows) => {
+        if (!active) return;
+        setCities(rows.map((city) => ({
+          name: city.name,
+          description: `Explore colleges in ${city.name}.`,
+          shortDescription: city.name,
+          Icon:
+            /bengaluru/i.test(city.name)
+              ? VidhanaSoudhaIcon
+              : /chennai/i.test(city.name)
+                ? ChennaiGopuramIcon
+                : AmaravatiStupaIcon,
+        })));
+      })
+      .catch(() => setCities([]));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const selectCity = (city: SupportedCity) => {
     setSelectedCity(city);
