@@ -16,7 +16,7 @@ export type AuthContextValue = {
   isUsernameAvailable: (username: string, exceptUserId?: string) => boolean;
   isEmailAvailable: (email: string, exceptUserId?: string) => boolean;
   isPhoneAvailable: (phone: string, exceptUserId?: string) => boolean;
-  signOut: () => void;
+  signOut: () => void | Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
