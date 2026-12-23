@@ -52,6 +52,7 @@ import { SavedCoursesPage } from "@/components/auth/saved-courses-page";
 import { SignupPage } from "@/components/auth/signup-page";
 import { BrandLockup, ButterflyLogo } from "@/components/brand-lockup";
 import { CitySelector, type SupportedCity } from "@/components/city-selector";
+import { SuccessToast } from "@/components/success-toast";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { counsellors } from "@/lib/counsellors";
 import type { ProfileChanges, SignupCredentials } from "@/lib/auth-service";
@@ -758,7 +759,6 @@ export function DiscoveryExperience() {
     user,
     signUp,
     signIn,
-    signInSample,
     updateProfile,
     isEmailAvailable,
     isPhoneAvailable,
@@ -800,6 +800,7 @@ export function DiscoveryExperience() {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [resultsLimit, setResultsLimit] = useState(4);
   const [homeGuidance, setHomeGuidance] = useState<"matches" | "colleges" | null>(null);
+  const [studentLoginSuccess, setStudentLoginSuccess] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stickyHeaderRef = useRef<HTMLElement>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -1066,11 +1067,7 @@ export function DiscoveryExperience() {
 
   const handleLogin = async (identifier: string, password: string) => {
     await signIn(identifier, password);
-    completeAuthentication();
-  };
-
-  const handleSampleLogin = async () => {
-    await signInSample();
+    setStudentLoginSuccess("Welcome back. You’re signed in.");
     completeAuthentication();
   };
 
@@ -1608,7 +1605,6 @@ export function DiscoveryExperience() {
               ) : (
                 <LoginPage
                   onLogin={handleLogin}
-                  onSampleLogin={handleSampleLogin}
                   onSignUp={() => setAuthDialogMode("signup")}
                   onHome={closeAuthDialog}
                 />
@@ -1800,6 +1796,9 @@ export function DiscoveryExperience() {
   if (screen === "home") {
     return (
       <>
+        {studentLoginSuccess && (
+          <SuccessToast message={studentLoginSuccess} onClose={() => setStudentLoginSuccess("")} />
+        )}
         <div className="page-shell bg-[#f6f6f1] min-h-screen flex flex-col">
           {renderStickyHeader()}
           <main className="flex-1">

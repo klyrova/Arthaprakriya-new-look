@@ -9885,6 +9885,60 @@ body:has(.auth-page) .float-dock {
   border-radius: 50%;
   animation: admin-spin .8s linear infinite;
 }
+
+.success-toast {
+  position: fixed;
+  z-index: 120;
+  top: 18px;
+  right: 18px;
+  max-width: calc(100vw - 36px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid #b9cbbf;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #16382d;
+  box-shadow: 0 14px 38px rgba(20, 38, 30, 0.18);
+  font-size: 13px;
+  animation: success-toast-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.success-toast > svg {
+  color: #237a56;
+  flex: 0 0 auto;
+}
+.success-toast button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #59615c;
+  cursor: pointer;
+}
+@keyframes success-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (max-width: 700px) {
+  .success-toast {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
+}
 .admin-dashboard-main {
   min-width: 0;
   padding: 24px clamp(24px, 3.5vw, 52px) 40px;

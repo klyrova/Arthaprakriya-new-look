@@ -1,11 +1,10 @@
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LogIn } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { BrandLockup } from "@/components/brand-lockup";
 
 type LoginPageProps = {
   onLogin: (identifier: string, password: string) => Promise<void>;
-  onSampleLogin: () => Promise<void>;
   onSignUp: () => void;
   onHome: () => void;
 };
@@ -16,7 +15,6 @@ function messageFrom(error: unknown) {
 
 export function LoginPage({
   onLogin,
-  onSampleLogin,
   onSignUp,
   onHome,
 }: LoginPageProps) {
@@ -39,18 +37,6 @@ export function LoginPage({
     setBusy(true);
     try {
       await onLogin(identifier, password);
-    } catch (loginError) {
-      setError(messageFrom(loginError));
-      setBusy(false);
-    }
-  };
-
-  const trySampleLogin = async () => {
-    setError("");
-    setNotice("");
-    setBusy(true);
-    try {
-      await onSampleLogin();
     } catch (loginError) {
       setError(messageFrom(loginError));
       setBusy(false);
@@ -98,7 +84,7 @@ export function LoginPage({
                 aria-label="Forgot password?"
                 onClick={() =>
                   setNotice(
-                    "Password reset is not available in this frontend demo. Use Sample login or create an account.",
+                    "Password reset is available through your account provider. Contact support if the reset email is unavailable.",
                   )
                 }
               >
@@ -149,18 +135,6 @@ export function LoginPage({
                 Sign in <ArrowRight size={17} aria-hidden="true" />
               </>
             )}
-          </button>
-          <div className="auth-alternative-divider">
-            <span>or continue with</span>
-          </div>
-          <button
-            type="button"
-            className="auth-sample-login"
-            onClick={trySampleLogin}
-            disabled={busy}
-          >
-            <LogIn size={16} aria-hidden="true" />
-            Sample login
           </button>
         </form>
 

@@ -11,7 +11,6 @@ export type AuthContextValue = {
   isReady: boolean;
   signUp: (credentials: SignupCredentials) => Promise<AuthUser>;
   signIn: (identifier: string, password: string) => Promise<AuthUser>;
-  signInSample: () => Promise<AuthUser>;
   updateProfile: (changes: ProfileChanges) => Promise<AuthUser>;
   isUsernameAvailable: (username: string, exceptUserId?: string) => boolean;
   isEmailAvailable: (email: string, exceptUserId?: string) => boolean;

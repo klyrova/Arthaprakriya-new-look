@@ -121,10 +121,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return authenticatedUser;
   };
 
-  const signInSample = async () => {
-    throw new Error("Sample login is unavailable. Sign in with a Supabase student account.");
-  };
-
   const updateProfile = async (changes: ProfileChanges) => {
     if (!user) throw new Error("You need to be logged in to edit your profile.");
     const { data: session } = await supabase.auth.getSession();
@@ -151,7 +147,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isReady,
         signUp,
         signIn,
-        signInSample,
         updateProfile,
         isUsernameAvailable: () => true,
         isEmailAvailable: () => true,

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, GraduationCap, Loader2, ShieldCheck
 import { useState, type FormEvent } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { SuccessToast } from "@/components/success-toast";
 
 export const Route = createFileRoute("/admin/login")({
   component: AdminLogin,
@@ -22,6 +23,7 @@ function AdminLogin() {
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState("");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -70,11 +72,13 @@ function AdminLogin() {
       return;
     }
 
-    await navigate({ to: "/admin" });
+    setSuccess("Welcome back. Admin dashboard opened successfully.");
+    window.setTimeout(() => navigate({ to: "/admin" }), 650);
   };
 
   return (
     <main className="admin-login-page">
+      {success && <SuccessToast message={success} onClose={() => setSuccess("")} />}
       <header className="admin-login-header">
         <Link to="/" className="admin-login-brand" aria-label="Arthaprakriya home">
           <span className="admin-login-brand-mark">
