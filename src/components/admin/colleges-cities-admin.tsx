@@ -58,6 +58,11 @@ export function CollegesCitiesAdmin() {
   const [cityName, setCityName] = useState("");
   const [cityStateId, setCityStateId] = useState("");
   const [cityEditingId, setCityEditingId] = useState<string | null>(null);
+  const [panelMode, setPanelMode] = useState<"colleges" | "cities">("colleges");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collegeSearch, setCollegeSearch] = useState("");
+  const [disciplineFilter, setDisciplineFilter] = useState("All areas");
+  const [cityFilter, setCityFilter] = useState("All cities");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -159,6 +164,7 @@ export function CollegesCitiesAdmin() {
       is_published: college.is_published,
       sort_order: college.sort_order.toString(),
     });
+    setDrawerOpen(true);
   };
 
   const deleteCollege = async (college: CollegeRow) => {
@@ -279,69 +285,144 @@ export function CollegesCitiesAdmin() {
     return <main className="admin-module-loading"><Loader2 /> Loading colleges and cities…</main>;
   }
 
+  const filteredColleges = colleges.filter((college) => {
+    const cityName = cities.find((city) => city.id === college.city_id)?.name ?? "";
+    const area = categories.find((category) => category.id === college.category_id)?.name ?? "";
+    return `${college.name} ${college.slug ?? ""}`.toLowerCase().includes(collegeSearch.toLowerCase())
+      && (disciplineFilter === "All areas" || area === disciplineFilter)
+      && (cityFilter === "All cities" || cityName === cityFilter);
+  });
+
+  const openNew = () => {
+    setEditingId(null);
+    setCollegeForm(emptyCollege);
+    setDrawerOpen(true);
+  };
+
   return (
-    <section className="admin-module-page">
-      <div className="admin-module-heading">
-        <p>DIRECTORY MANAGEMENT</p>
-        <h1>Colleges &amp; Cities</h1>
-        <span>Manage institutions, locations and college media.</span>
+    <section className="admin-module-page cc-reference">
+      <div className="cc-title-row">
+        <div>
+          <p>DIRECTORY MANAGEMENT</p>
+          <h1>Colleges &amp; Cities</h1>
+          <span>View, filter, and manage institutions or city locations in one place.</span>
+        </div>
+        {panelMode === "colleges" && <button type="button" className="cc-primary-action" onClick={openNew}>+ Add college</button>}
       </div>
+
       {message && <div className="admin-status success" role="status">{message}</div>}
       {error && <div className="admin-status error" role="alert">{error}</div>}
-      <div className="admin-college-layout">
-        <form className="admin-module-card admin-college-form" onSubmit={saveCollege}>
-          <h2>{editingId ? "Edit College" : "Add College"}</h2>
-          <label>College name<input value={collegeForm.name} onChange={(e) => setCollegeForm({ ...collegeForm, name: e.target.value })} required /></label>
-          <label>Slug<input value={collegeForm.slug} onChange={(e) => setCollegeForm({ ...collegeForm, slug: e.target.value })} placeholder="atria-institute" /></label>
-          <label>City<select value={collegeForm.city_id} onChange={(e) => setCollegeForm({ ...collegeForm, city_id: e.target.value })}><option value="">Select city</option>{cities.map((city) => <option value={city.id} key={city.id}>{city.name}</option>)}</select></label>
-          <label>Location text<input value={collegeForm.location_text} onChange={(e) => setCollegeForm({ ...collegeForm, location_text: e.target.value })} /></label>
-          <label>Study area<select value={collegeForm.category_id} onChange={(e) => setCollegeForm({ ...collegeForm, category_id: e.target.value })}><option value="">Select study area</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
-          <label>Overview<textarea value={collegeForm.overview} onChange={(e) => setCollegeForm({ ...collegeForm, overview: e.target.value })} /></label>
-          <div className="admin-form-grid">
-            <label>Annual fee<input value={collegeForm.fee} onChange={(e) => setCollegeForm({ ...collegeForm, fee: e.target.value })} /></label>
-            <label>Fee lakhs numeric<input type="number" min="0" step="0.01" value={collegeForm.annual_fee_lakhs} onChange={(e) => setCollegeForm({ ...collegeForm, annual_fee_lakhs: e.target.value })} /></label>
-          </div>
-          <div className="admin-form-grid">
-            <label>Duration<input value={collegeForm.duration} onChange={(e) => setCollegeForm({ ...collegeForm, duration: e.target.value })} /></label>
-            <label>Accreditation<input value={collegeForm.accreditation} onChange={(e) => setCollegeForm({ ...collegeForm, accreditation: e.target.value })} /></label>
-          </div>
-          <label>Website<input type="url" value={collegeForm.website} onChange={(e) => setCollegeForm({ ...collegeForm, website: e.target.value })} /></label>
-          <label className="admin-checkbox"><input type="checkbox" checked={collegeForm.is_published} onChange={(e) => setCollegeForm({ ...collegeForm, is_published: e.target.checked })} /> Published</label>
-          <button type="submit" disabled={saving}>{saving ? <><Loader2 className="admin-login-spinner" /> Saving…</> : editingId ? "Update College" : "Create College"}</button>
-          {editingId && <button type="button" onClick={() => { setEditingId(null); setCollegeForm(emptyCollege); }}>Cancel edit</button>}
-        </form>
 
-        <div className="admin-module-card admin-colleges-list">
-          <div className="admin-module-list-heading"><h2>Colleges</h2><span>{colleges.length} shown</span></div>
-          {colleges.map((college) => (
-            <article className="admin-college-row" key={college.id}>
-              <div>
-                <h3>{college.name}</h3>
-                <p>{college.location_text || cities.find((city) => city.id === college.city_id)?.name || "Location pending"}</p>
-                <strong>{categories.find((category) => category.id === college.category_id)?.name || "Study area pending"}</strong>
-              </div>
-              <div className="admin-college-row-meta"><strong>{college.fee || "Fee pending"}</strong></div>
-              <div className="admin-row-actions"><button type="button" onClick={() => editCollege(college)}>Edit</button><button type="button" onClick={() => deleteCollege(college)}>Delete</button></div>
-              <div className="admin-college-images">
-                {(images[college.id] ?? []).map((image) => (
-                  <div key={image.id}>
-                    <img src={imageUrl(image.storage_path)} alt={image.alt_text ?? college.name} />
-                    <button type="button" aria-label={`Replace ${image.alt_text || "college image"}`} onClick={() => {
-                      if (replaceInputRef.current) replaceInputRef.current.dataset.imageId = image.id;
-                      replaceInputRef.current?.click();
-                    }}>Replace</button>
-                    <button type="button" aria-label={`Remove ${image.alt_text || "college image"}`} onClick={() => removeImage(image)}><Trash2 size={14} /></button>
-                  </div>
-                ))}
-                <button type="button" onClick={() => { if (fileInputRef.current) fileInputRef.current.dataset.collegeId = college.id; fileInputRef.current?.click(); }}>
-                  {uploadingId === college.id ? <Loader2 className="admin-login-spinner" /> : <Upload size={15} />}
-                  Upload
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+      <div className="cc-tabs">
+        <button type="button" className={panelMode === "colleges" ? "active" : ""} onClick={() => setPanelMode("colleges")}>
+          Colleges <b>{colleges.length}</b>
+        </button>
+        <button type="button" className={panelMode === "cities" ? "active" : ""} onClick={() => setPanelMode("cities")}>
+          Cities &amp; States <b>{cities.length}</b>
+        </button>
       </div>
+
+      {panelMode === "colleges" ? (
+        <div className="cc-workspace">
+          <div className="cc-toolbar">
+            <input value={collegeSearch} onChange={(event) => setCollegeSearch(event.target.value)} placeholder="Search colleges by name or slug..." />
+            <select value={disciplineFilter} onChange={(event) => setDisciplineFilter(event.target.value)}>
+              <option>All areas</option>
+              {categories.map((category) => <option key={category.id}>{category.name}</option>)}
+            </select>
+            <select value={cityFilter} onChange={(event) => setCityFilter(event.target.value)}>
+              <option>All cities</option>
+              {cities.map((city) => <option key={city.id}>{city.name}</option>)}
+            </select>
+          </div>
+          <div className="cc-desktop-table">
+            <div className="cc-table-head">
+              <span>Institution</span><span>City</span><span>Study area</span><span>Annual fee</span><span>Photos</span><span>Status</span><span>Actions</span>
+            </div>
+            {filteredColleges.map((college) => {
+              const cityName = cities.find((city) => city.id === college.city_id)?.name ?? "—";
+              const area = categories.find((category) => category.id === college.category_id)?.name ?? "—";
+              const photoCount = (images[college.id] ?? []).length;
+              return (
+                <div className="cc-table-row" key={college.id}>
+                  <div className="cc-institution">
+                    <div className="cc-institution-icon">
+                      {(images[college.id]?.[0]?.storage_path
+                        ? <img src={imageUrl(images[college.id][0].storage_path)} alt="" />
+                        : "A")}
+                    </div>
+                    <div>
+                      <strong>{college.name}</strong>
+                      <small>{college.slug ? `${college.slug} · ` : ""}<span aria-hidden="true">▣</span> {photoCount} {photoCount === 1 ? "photo" : "photos"}</small>
+                    </div>
+                  </div>
+                  <span>{cityName}</span>
+                  <span><i className="cc-area-pill">{area}</i></span>
+                  <strong className={college.fee ? "cc-fee" : "cc-fee cc-fee-missing"}>
+                    {college.fee || "Check fee"}
+                  </strong>
+                  <span className="cc-photo-count">{photoCount} {photoCount === 1 ? "photo" : "photos"}</span>
+                  <span><i className={`cc-status ${college.is_published ? "published" : ""}`} />{college.is_published ? "Published" : "Draft"}</span>
+                  <div className="cc-actions"><button type="button" onClick={() => editCollege(college)}>Edit</button><button type="button" className="danger" onClick={() => deleteCollege(college)}>Delete</button></div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="cc-mobile-list">
+            {filteredColleges.map((college) => {
+              const cityName = cities.find((city) => city.id === college.city_id)?.name ?? "—";
+              const area = categories.find((category) => category.id === college.category_id)?.name ?? "—";
+              return (
+                <article className="cc-mobile-card" key={college.id}>
+                  <div className="cc-mobile-card-top"><div className="cc-institution-icon">🏛</div><div><h3>{college.name}</h3><p>{cityName} · <i>{area}</i></p></div></div>
+                  <div className="cc-mobile-card-foot"><strong>{college.fee || "—"}</strong><span>{(images[college.id] ?? []).length} photos</span><div className="cc-actions"><button type="button" onClick={() => editCollege(college)}>Edit</button><button type="button" className="danger" onClick={() => deleteCollege(college)}>Delete</button></div></div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="cc-cities-reference">
+          <div className="cc-cities-form">
+            <h2>New city</h2>
+            <form onSubmit={saveCity}>
+              <input value={cityName} onChange={(event) => setCityName(event.target.value)} placeholder="City name" required />
+              <select value={cityStateId} onChange={(event) => setCityStateId(event.target.value)}><option value="">State (optional)</option>{states.map((state) => <option value={state.id} key={state.id}>{state.name}</option>)}</select>
+              <button type="submit">{cityEditingId ? "Update city" : "Add city"}</button>
+            </form>
+          </div>
+          <div className="cc-city-chips">
+            {cities.map((city) => <div key={city.id}><button type="button" onClick={() => { setCityEditingId(city.id); setCityName(city.name); setCityStateId(city.state_id ?? ""); }}>{city.name}</button><button type="button" onClick={() => deleteCity(city)}>×</button></div>)}
+          </div>
+        </div>
+      )}
+
+      {drawerOpen && (
+        <>
+          <button type="button" className="cc-drawer-backdrop" aria-label="Close editor" onClick={() => setDrawerOpen(false)} />
+          <aside className="cc-record-drawer">
+            <div className="cc-drawer-heading"><div><span>{editingId ? "EDIT RECORD" : "NEW RECORD"}</span><h2>{editingId ? "Edit college" : "Add college"}</h2></div><button type="button" onClick={() => setDrawerOpen(false)}>×</button></div>
+            <form className="cc-drawer-form" onSubmit={async (event) => { await saveCollege(event); setDrawerOpen(false); }}>
+              <label>College name<input value={collegeForm.name} onChange={(event) => setCollegeForm({ ...collegeForm, name: event.target.value })} required placeholder="Institution name" /></label>
+              <label>Slug<input value={collegeForm.slug} onChange={(event) => setCollegeForm({ ...collegeForm, slug: event.target.value })} placeholder="institution-name" /></label>
+              <div className="cc-drawer-grid">
+                <label>City<select value={collegeForm.city_id} onChange={(event) => setCollegeForm({ ...collegeForm, city_id: event.target.value })}><option value="">Select city</option>{cities.map((city) => <option value={city.id} key={city.id}>{city.name}</option>)}</select></label>
+                <label>Study area<select value={collegeForm.category_id} onChange={(event) => setCollegeForm({ ...collegeForm, category_id: event.target.value })}><option value="">Select area</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+              </div>
+              <label>Overview<textarea rows={4} value={collegeForm.overview} onChange={(event) => setCollegeForm({ ...collegeForm, overview: event.target.value })} placeholder="Brief institution highlights..." /></label>
+              <div className="cc-drawer-grid">
+                <label>Annual fee<input value={collegeForm.fee} onChange={(event) => setCollegeForm({ ...collegeForm, fee: event.target.value })} placeholder="₹2.4L / year" /></label>
+                <label>Accreditation<input value={collegeForm.accreditation} onChange={(event) => setCollegeForm({ ...collegeForm, accreditation: event.target.value })} /></label>
+              </div>
+              <label>Website<input type="url" value={collegeForm.website} onChange={(event) => setCollegeForm({ ...collegeForm, website: event.target.value })} placeholder="https://" /></label>
+              <label className="cc-campus-upload">Campus photos<button type="button" onClick={() => { if (editingId && fileInputRef.current) fileInputRef.current.dataset.collegeId = editingId; fileInputRef.current?.click(); }}>Upload campus images (JPG, PNG)</button></label>
+              {editingId && (images[editingId] ?? []).length > 0 && <div className="cc-drawer-images">{(images[editingId] ?? []).map((image) => <div key={image.id}><img src={imageUrl(image.storage_path)} alt="" /><button type="button" onClick={() => removeImage(image)}>×</button></div>)}</div>}
+              <label className="cc-published"><input type="checkbox" checked={collegeForm.is_published} onChange={(event) => setCollegeForm({ ...collegeForm, is_published: event.target.checked })} />Published on public website</label>
+              <div className="cc-drawer-actions"><button type="button" onClick={() => setDrawerOpen(false)}>Cancel</button><button type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Create college"}</button></div>
+            </form>
+          </aside>
+        </>
+      )}
       <input
         ref={fileInputRef}
         type="file"
@@ -367,22 +448,6 @@ export function CollegesCitiesAdmin() {
           event.target.value = "";
         }}
       />
-      <div className="admin-module-card admin-cities-card">
-        <h2>Cities &amp; States</h2>
-        <form onSubmit={saveCity}>
-          <input value={cityName} onChange={(event) => setCityName(event.target.value)} placeholder="City name" required />
-          <select value={cityStateId} onChange={(event) => setCityStateId(event.target.value)}><option value="">State (optional)</option>{states.map((state) => <option value={state.id} key={state.id}>{state.name}</option>)}</select>
-          <button type="submit">{cityEditingId ? "Update city" : "Create city"}</button>
-        </form>
-        <div className="admin-city-chips">
-          {cities.map((city) => (
-            <div key={city.id}>
-              <button type="button" onClick={() => { setCityEditingId(city.id); setCityName(city.name); setCityStateId(city.state_id ?? ""); }}>{city.name}</button>
-              <button type="button" onClick={() => deleteCity(city)}>Delete</button>
-            </div>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }
