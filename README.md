@@ -1,26 +1,22 @@
-# Bright Path Migration Hub
+# Arthaprakriya
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+A standalone TanStack Start application with direct Supabase configuration.
 
-This project was built with [Lovable](https://lovable.dev).
+## Supabase setup
 
-**Live app**: https://bright-path-migration-hub.lovable.app
+Copy `.env.example` to `.env.local` and set:
 
-## Build with Lovable
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7dd85077-e905-489f-af51-a1e0f02efc7b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Run `supabase/migrations/20261223_complete_cms.sql` in the Supabase SQL Editor.
+Never place a Supabase service-role key in a `VITE_*` variable or frontend code.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Install Node.js and npm, then run:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```

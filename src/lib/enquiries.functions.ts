@@ -47,36 +47,6 @@ export const submitAdvisorEnquiry = createServerFn({ method: "POST" })
 
     if (data.trap) return { ok: true as const }; // a bot: stored, not emailed
 
-    const lovableApiKey = process.env["LOVABLE_API_KEY"];
-    if (!lovableApiKey) {
-      console.warn(
-        "[AI Studio] LOVABLE_API_KEY not configured — skipping owner email notification",
-      );
-      return { ok: true as const };
-    }
-
-    const lines = [
-      `Name: ${data.name}`,
-      `Phone: ${data.phone}`,
-      `Email: ${data.email ?? "not given"}`,
-      `Interested in: ${data.interest ?? "not given"}`,
-      `College viewed: ${data.college ?? "none"}`,
-    ];
-    if (data.quizAnswers) {
-      lines.push("", "Quiz answers:");
-      for (const [question, answer] of Object.entries(data.quizAnswers))
-        lines.push(`- ${question} ${answer}`);
-    }
-    if (data.message) lines.push("", "Message:", data.message);
-
-    const { notifyOwner } = await import("@lovable.dev/email-js");
-    await notifyOwner(
-      {
-        subject: "New advisor enquiry",
-        text: lines.join("\n"),
-        ...(data.email ? { replyTo: data.email } : {}),
-      },
-      { apiKey: lovableApiKey, idempotencyKey: `advisor-enquiry-${id}` },
-    );
+    console.info("[Enquiry] Stored successfully; external owner notification is not configured.");
     return { ok: true as const };
   });
