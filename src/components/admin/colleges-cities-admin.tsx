@@ -57,6 +57,7 @@ export function CollegesCitiesAdmin() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [cityName, setCityName] = useState("");
   const [cityStateId, setCityStateId] = useState("");
+  const [cityStateName, setCityStateName] = useState("");
   const [cityEditingId, setCityEditingId] = useState<string | null>(null);
   const [panelMode, setPanelMode] = useState<"colleges" | "cities">("colleges");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -187,9 +188,30 @@ export function CollegesCitiesAdmin() {
       setError("City name is required.");
       return;
     }
+    let resolvedStateId = cityStateId || null;
+    const stateName = cityStateName.trim();
+    if (stateName) {
+      const existingState = states.find((state) => state.name.toLowerCase() === stateName.toLowerCase());
+      if (existingState) {
+        resolvedStateId = existingState.id;
+      } else {
+        const { data: createdState, error: stateError } = await supabase
+          .from("states")
+          .insert({ name: stateName, is_active: true, sort_order: states.length })
+          .select("id")
+          .single();
+        if (stateError) {
+          setError(stateError.message);
+          return;
+        }
+        resolvedStateId = createdState.id;
+        setStates((rows) => [...rows, { id: createdState.id, name: stateName, sort_order: states.length, is_active: true }]);
+      }
+    }
+
     const payload = {
       name: cityName.trim(),
-      state_id: cityStateId || null,
+      state_id: resolvedStateId,
       is_active: true,
       sort_order: cities.length,
     };
@@ -203,6 +225,7 @@ export function CollegesCitiesAdmin() {
     setCityEditingId(null);
     setCityName("");
     setCityStateId("");
+    setCityStateName("");
     setMessage(cityEditingId ? "City updated." : "City created.");
     await load();
   };
@@ -337,7 +360,7 @@ export function CollegesCitiesAdmin() {
           </div>
           <div className="cc-desktop-table">
             <div className="cc-table-head">
-              <span>Institution</span><span>City</span><span>Study area</span><span>Annual fee</span><span>Photos</span><span>Status</span><span>Actions</span>
+              <span>Institution</span><span>City</span><span>Study area</span><span>Annual fee</span><span>Status</span><span>Actions</span>
             </div>
             {filteredColleges.map((college) => {
               const cityName = cities.find((city) => city.id === college.city_id)?.name ?? "—";
@@ -346,11 +369,6 @@ export function CollegesCitiesAdmin() {
               return (
                 <div className="cc-table-row" key={college.id}>
                   <div className="cc-institution">
-                    <div className="cc-institution-icon">
-                      {(images[college.id]?.[0]?.storage_path
-                        ? <img src={imageUrl(images[college.id][0].storage_path)} alt="" />
-                        : "A")}
-                    </div>
                     <div>
                       <strong>{college.name}</strong>
                       <small>{college.slug ? `${college.slug} · ` : ""}<span aria-hidden="true">▣</span> {photoCount} {photoCount === 1 ? "photo" : "photos"}</small>
@@ -361,7 +379,6 @@ export function CollegesCitiesAdmin() {
                   <strong className={college.fee ? "cc-fee" : "cc-fee cc-fee-missing"}>
                     {college.fee || "Check fee"}
                   </strong>
-                  <span className="cc-photo-count">{photoCount} {photoCount === 1 ? "photo" : "photos"}</span>
                   <span><i className={`cc-status ${college.is_published ? "published" : ""}`} />{college.is_published ? "Published" : "Draft"}</span>
                   <div className="cc-actions"><button type="button" onClick={() => editCollege(college)}>Edit</button><button type="button" className="danger" onClick={() => deleteCollege(college)}>Delete</button></div>
                 </div>
@@ -387,12 +404,12 @@ export function CollegesCitiesAdmin() {
             <h2>New city</h2>
             <form onSubmit={saveCity}>
               <input value={cityName} onChange={(event) => setCityName(event.target.value)} placeholder="City name" required />
-              <select value={cityStateId} onChange={(event) => setCityStateId(event.target.value)}><option value="">State (optional)</option>{states.map((state) => <option value={state.id} key={state.id}>{state.name}</option>)}</select>
+              <input value={cityStateName} onChange={(event) => setCityStateName(event.target.value)} placeholder="State" />
               <button type="submit">{cityEditingId ? "Update city" : "Add city"}</button>
             </form>
           </div>
           <div className="cc-city-chips">
-            {cities.map((city) => <div key={city.id}><button type="button" onClick={() => { setCityEditingId(city.id); setCityName(city.name); setCityStateId(city.state_id ?? ""); }}>{city.name}</button><button type="button" onClick={() => deleteCity(city)}>×</button></div>)}
+            {cities.map((city) => <div key={city.id}><button type="button" onClick={() => { setCityEditingId(city.id); setCityName(city.name); setCityStateId(city.state_id ?? ""); setCityStateName(states.find((state) => state.id === city.state_id)?.name ?? ""); }}>{city.name}</button><button type="button" onClick={() => deleteCity(city)}>×</button></div>)}
           </div>
         </div>
       )}

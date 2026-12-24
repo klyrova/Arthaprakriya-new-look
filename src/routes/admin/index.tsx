@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 import { colleges } from "@/lib/colleges";
 import { CollegesCitiesAdmin } from "@/components/admin/colleges-cities-admin";
+import { CoursesCategoriesAdmin } from "@/components/admin/courses-categories-admin";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/")({
@@ -305,7 +306,7 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
         />
       )}
 
-      <main className="admin-dashboard-main">
+      <main className={`admin-dashboard-main ${activeSection === "Colleges" ? "cc-section-active" : ""}`}>
         <header className="admin-dashboard-mobile-header">
           <button type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}>
             <Menu size={21} />
@@ -412,36 +413,7 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
         {activeSection === "Colleges" && <CollegesCitiesAdmin />}
 
         {activeSection === "Courses" && (
-          <section className="admin-module-page">
-            <div className="admin-module-heading">
-              <p>ACADEMIC CATALOG</p>
-              <h1>Courses &amp; Categories</h1>
-              <span>Manage undergraduate and postgraduate programs and study categories.</span>
-            </div>
-            <div className="admin-course-layout">
-              <form className="admin-module-card admin-course-form" onSubmit={(event) => { event.preventDefault(); addCourse(); }}>
-                <h2>Add New Course</h2>
-                <label>Course Title<input value={courseForm.title} onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })} placeholder="eg. B.E. Computer Science & AI" /></label>
-                <label>Category<select value={courseForm.category} onChange={(e) => setCourseForm({ ...courseForm, category: e.target.value })}>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
-                <div className="admin-form-grid"><label>Duration<input value={courseForm.duration} onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })} placeholder="4 Years" /></label><label>Avg. Fee<input value={courseForm.fee} onChange={(e) => setCourseForm({ ...courseForm, fee: e.target.value })} placeholder="₹2.1L / yr" /></label></div>
-                <button type="submit">Save Course</button>
-              </form>
-              <div className="admin-module-card admin-courses-list">
-                <div className="admin-module-list-heading"><h2>Active Courses</h2><span>{courseRows.length} courses</span></div>
-                <div className="admin-course-tools"><input value={courseSearch} onChange={(e) => setCourseSearch(e.target.value)} placeholder="Search courses..." /><select value={courseCategory} onChange={(e) => setCourseCategory(e.target.value)}><option>All categories</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></div>
-                {courseRows.filter((course) => `${course.title} ${course.category}`.toLowerCase().includes(courseSearch.toLowerCase()) && (courseCategory === "All categories" || course.category === courseCategory)).map((course) => (
-                  <article className="admin-course-row" key={course.title}>
-                    <div><h3>{course.title}</h3><p>{course.category}</p></div><strong>{course.fee}</strong><span>{course.duration}</span><div className="admin-row-actions"><button type="button">Edit</button><button type="button" onClick={() => setCourseRows((rows) => rows.filter((row) => row.title !== course.title))}>Delete</button></div>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <div className="admin-module-card admin-category-card">
-              <h2>Course Categories</h2>
-              <div className="admin-category-add"><input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="New category name" /><button type="button" onClick={() => { if (categoryName.trim()) setCategories((rows) => [...rows, categoryName.trim()]); setCategoryName(""); }}>Add</button></div>
-              <div className="admin-category-chips">{categories.map((category) => <button type="button" key={category} onClick={() => setCategories((rows) => rows.filter((row) => row !== category))}>{category} ×</button>)}</div>
-            </div>
-          </section>
+          <CoursesCategoriesAdmin />
         )}
 
         {activeSection === "Find Matches & Rules" && (

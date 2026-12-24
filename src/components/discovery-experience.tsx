@@ -63,11 +63,12 @@ import {
   supportedRegionOptions,
   type CollegeProfile,
 } from "@/lib/colleges";
-import { fetchPublicColleges } from "@/lib/public-cms";
+import { fetchPublicCategories, fetchPublicCities, fetchPublicColleges, fetchPublicCourses } from "@/lib/public-cms";
 import { getProtectedScreenDecision, type ProtectedScreen } from "@/lib/protected-screen";
 
 type Screen =
   | "home"
+  | "courses"
   | "quiz"
   | "loading"
   | "results"
@@ -95,6 +96,7 @@ type ScreenHistoryState = {
 const SCREEN_HISTORY_KEY = "__arthaprakriyaScreen";
 const screens: readonly Screen[] = [
   "home",
+  "courses",
   "quiz",
   "loading",
   "results",
@@ -137,19 +139,6 @@ function mergeScreenHistoryState(state: unknown, navigation: ScreenHistoryState)
 }
 
 const SAVED_STORAGE_KEY = "arthaprakriya_saved_colleges";
-
-const courseDirectoryItems: CourseDirectoryItem[] = [
-  { name: "B.Tech", disciplines: ["Engineering & Technology"] },
-  { name: "MBA", disciplines: ["Business & Management"] },
-  { name: "M.Tech", disciplines: ["Engineering & Technology"] },
-  { name: "MBBS", disciplines: ["Medical & Health Sciences"] },
-  { name: "B.Com", disciplines: ["Business & Management"] },
-  { name: "B.Sc", disciplines: ["Medical & Health Sciences", "Arts & Humanities"] },
-  { name: "B.Sc (Nursing)", disciplines: ["Medical & Health Sciences"] },
-  { name: "BA", disciplines: ["Arts & Humanities", "Law & Public Policy"] },
-  { name: "BBA", disciplines: ["Business & Management"] },
-  { name: "BCA", disciplines: ["Engineering & Technology"] },
-];
 
 const loadMessages = [
   "Understanding your goals",
@@ -772,6 +761,8 @@ export function DiscoveryExperience() {
   const [answers, setAnswers] = useState<Answers>({});
   const [preferredSubject, setPreferredSubject] = useState("");
   const [colleges, setColleges] = useState<CollegeProfile[]>([]);
+  const [directoryCities, setDirectoryCities] = useState<{ id: string; name: string }[]>([]);
+  const [directoryCategories, setDirectoryCategories] = useState<{ id: string; name: string }[]>([]);
   const [publicCmsError, setPublicCmsError] = useState("");
   const [selectedCollegeId, setSelectedCollegeId] = useState<string>("");
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -796,6 +787,11 @@ export function DiscoveryExperience() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [directoryDiscipline, setDirectoryDiscipline] = useState<string>("All study areas");
   const [directoryLimit, setDirectoryLimit] = useState(9);
+  const [courseDirectoryItems, setCourseDirectoryItems] = useState<CourseDirectoryItem[]>([]);
+  const [publicCourses, setPublicCourses] = useState<any[]>([]);
+  const [publicCourseCategories, setPublicCourseCategories] = useState<{ id: string; name: string }[]>([]);
+  const [selectedPublicCourseCategory, setSelectedPublicCourseCategory] = useState("");
+  const [selectedPublicCourse, setSelectedPublicCourse] = useState("");
   const [loadingLine, setLoadingLine] = useState(0);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [resultsLimit, setResultsLimit] = useState(4);
@@ -821,6 +817,68 @@ export function DiscoveryExperience() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicCities()
+      .then((rows) => {
+        if (active) setDirectoryCities(rows.map((city) => ({ id: city.id, name: city.name })));
+      })
+      .catch(() => {
+        if (active) setDirectoryCities([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicCategories()
+      .then((rows) => {
+        if (active) setDirectoryCategories(rows);
+      })
+      .catch(() => {
+        if (active) setDirectoryCategories([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicCourses()
+      .then((result) => {
+        if (!active) return;
+        setPublicCourses(result.courses);
+        setPublicCourseCategories(result.categories);
+        if (!selectedPublicCourseCategory && result.categories[0]) {
+          setSelectedPublicCourseCategory(result.categories[0].name);
+        }
+        const firstCourse = result.courses.find(
+          (course) => course.category_name === (result.categories[0]?.name ?? ""),
+        ) ?? result.courses[0];
+        if (firstCourse) setSelectedPublicCourse(firstCourse.id);
+        setCourseDirectoryItems(
+          result.courses.map((course) => ({
+            name: course.title,
+            disciplines: course.category_name ? [course.category_name] : [],
+          })),
+        );
+      })
+      .catch(() => {
+        if (active) {
+          setCourseDirectoryItems([]);
+          setPublicCourses([]);
+          setPublicCourseCategories([]);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const openAdvisorForm = useAdvisorForm();
 
@@ -1111,8 +1169,11 @@ export function DiscoveryExperience() {
     setScreen("quiz");
   };
 
-  const openDirectory = (onlySaved = false) => {
+  const openDirectory = (onlySaved = false, preserveFilters = false) => {
     setMobileMenuOpen(false);
+    if (!onlySaved && !preserveFilters) {
+      resetDirectoryFilters();
+    }
     setSavedOnly(onlySaved);
     if (!requireAuthentication("directory")) return;
     setScreen("directory");
@@ -1136,7 +1197,7 @@ export function DiscoveryExperience() {
     const action = homeGuidance;
     setHomeGuidance(null);
     if (action === "matches") startQuiz(false);
-    if (action === "colleges") openDirectory(false);
+    if (action === "colleges") openDirectory(false, true);
   };
 
   const selectOption = (option: string) => {
@@ -1239,8 +1300,19 @@ export function DiscoveryExperience() {
   );
 
   const visibleColleges = useMemo(
-    () =>
-      colleges.filter((college) => {
+    () => {
+      if (
+        !search.trim() &&
+        !selectedStudyCity &&
+        !selectedDirectoryCourse &&
+        !selectedCourseCity &&
+        !selectedCourseProgram &&
+        !savedOnly &&
+        directoryDiscipline === "All study areas"
+      ) {
+        return colleges;
+      }
+      return colleges.filter((college) => {
         const query =
           `${college.name} ${college.location} ${college.course} ${college.discipline} ${college.highlights.join(" ")}`.toLowerCase();
         const matchesSearch = query.includes(search.trim().toLowerCase());
@@ -1249,11 +1321,16 @@ export function DiscoveryExperience() {
         );
         const matchesCourse =
           !selectedCourse || selectedCourse.disciplines.includes(college.discipline);
+        const selectedCityName =
+          selectedStudyCity === "Andhra Pradesh"
+            ? "Andhra Pradesh"
+            : selectedStudyCity?.replace(/\s*\([^)]*\)\s*$/, "").trim() ?? "";
         const matchesStudyCity =
           !selectedStudyCity ||
-          (selectedStudyCity === "Andhra Pradesh"
-            ? college.location.toLowerCase().includes("andhra pradesh")
-            : college.city === selectedStudyCity.split(" (")[0]);
+          college.city.toLowerCase() === selectedCityName.toLowerCase() ||
+          college.location.toLowerCase().includes(selectedCityName.toLowerCase()) ||
+          (selectedStudyCity === "Andhra Pradesh" &&
+            college.location.toLowerCase().includes("andhra pradesh"));
         const matchesCity = !selectedCourseCity || college.city === selectedCourseCity;
         const matchesProgram = !selectedCourseProgram || college.course === selectedCourseProgram;
         const matchesSaved = !savedOnly || savedIds.includes(college.id);
@@ -1271,7 +1348,8 @@ export function DiscoveryExperience() {
           matchesSaved &&
           matchesDiscipline
         );
-      }),
+      });
+    },
     [
       search,
       selectedStudyCity,
@@ -1311,8 +1389,10 @@ export function DiscoveryExperience() {
   const activeNav =
     screen === "home"
       ? "home"
-      : screen === "results" || screen === "quiz"
-        ? "discover"
+      : screen === "courses"
+        ? "courses"
+        : screen === "results" || screen === "quiz"
+          ? "discover"
         : screen === "directory" && savedOnly
           ? "saved"
           : "colleges";
@@ -1435,10 +1515,13 @@ export function DiscoveryExperience() {
             </button>
             <button
               type="button"
-              className={`nav-link ${activeNav === "discover" ? "active" : ""}`}
-              onClick={() => requestHomeAction("matches")}
+              className={`nav-link ${activeNav === "courses" ? "active" : ""}`}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setScreen("courses");
+              }}
             >
-              Find matches
+              Courses
             </button>
             <button
               type="button"
@@ -1500,10 +1583,13 @@ export function DiscoveryExperience() {
               </button>
               <button
                 type="button"
-                className={activeNav === "discover" ? "active" : ""}
-                onClick={() => requestHomeAction("matches")}
+                className={activeNav === "courses" ? "active" : ""}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setScreen("courses");
+                }}
               >
-                <span>Help me find my college</span>
+                <span>Courses</span>
                 <ArrowRight size={16} />
               </button>
               <button
@@ -1774,8 +1860,8 @@ export function DiscoveryExperience() {
               <button type="button" onClick={goHome}>
                 <ChevronRight size={16} aria-hidden="true" /> Home
               </button>
-              <button type="button" onClick={() => requestHomeAction("matches")}>
-                <ChevronRight size={16} aria-hidden="true" /> Find your matches
+              <button type="button" onClick={() => setScreen("courses")}>
+                <ChevronRight size={16} aria-hidden="true" /> Explore courses
               </button>
               <button type="button" onClick={() => requestHomeAction("colleges")}>
                 <ChevronRight size={16} aria-hidden="true" /> Explore colleges
@@ -1826,9 +1912,9 @@ export function DiscoveryExperience() {
                     <button
                       type="button"
                       className="hover-btn-lift home-primary-action"
-                      onClick={() => startQuiz(false)}
+                      onClick={() => setScreen("courses")}
                     >
-                      <span>Help me find my college</span>
+                      <span>Explore courses</span>
                       <ArrowRight size={18} />
                     </button>
                     <button
@@ -1983,8 +2069,8 @@ export function DiscoveryExperience() {
                   <button type="button" onClick={goHome}>
                     <ChevronRight size={16} aria-hidden="true" /> Home
                   </button>
-                  <button type="button" onClick={() => startQuiz(false)}>
-                    <ChevronRight size={16} aria-hidden="true" /> Find your matches
+                  <button type="button" onClick={() => setScreen("courses")}>
+                    <ChevronRight size={16} aria-hidden="true" /> Explore courses
                   </button>
                   <button type="button" onClick={() => openDirectory(false)}>
                     <ChevronRight size={16} aria-hidden="true" /> Explore colleges
@@ -2075,6 +2161,96 @@ export function DiscoveryExperience() {
           </Dialog.Portal>
         </Dialog.Root>
       </>
+    );
+  }
+
+  if (screen === "courses") {
+    const visibleCourses = publicCourses.filter(
+      (course) => !selectedPublicCourseCategory || course.category_name === selectedPublicCourseCategory,
+    );
+    const activeCourse =
+      visibleCourses.find((course) => course.id === selectedPublicCourse) ?? visibleCourses[0];
+
+    return (
+      <div className="page-shell public-courses-shell min-h-screen">
+        {renderStickyHeader()}
+        <main className="public-courses-page">
+          <div className="public-courses-heading">
+            <p className="public-courses-breadcrumb">Courses &gt; {activeCourse?.category_name || "All streams"} &gt; {activeCourse?.title || "Courses"}</p>
+            <h1>Explore courses by stream</h1>
+            <p>Pick a stream, select a course, and see published colleges that offer it.</p>
+          </div>
+
+          <section className="public-courses-controls">
+            <div>
+              <strong>1. Pick a stream</strong>
+              <div className="public-course-streams">
+                {publicCourseCategories.map((category) => (
+                  <button
+                    type="button"
+                    key={category.id}
+                    className={selectedPublicCourseCategory === category.name ? "active" : ""}
+                    onClick={() => {
+                      setSelectedPublicCourseCategory(category.name);
+                      const next = publicCourses.find((course) => course.category_name === category.name);
+                      setSelectedPublicCourse(next?.id ?? "");
+                    }}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="public-courses-columns">
+              <section>
+                <strong>2. Pick a course</strong>
+                <div className="public-course-list">
+                  {visibleCourses.map((course) => (
+                    <button
+                      type="button"
+                      key={course.id}
+                      className={activeCourse?.id === course.id ? "active" : ""}
+                      onClick={() => setSelectedPublicCourse(course.id)}
+                    >
+                      <b>{course.title}</b>
+                      <span>{course.duration || "Duration pending"} · {course.colleges?.length ?? 0} published colleges</span>
+                      <ArrowRight size={18} />
+                    </button>
+                  ))}
+                  {visibleCourses.length === 0 && <p className="public-courses-empty">No published courses in this stream.</p>}
+                </div>
+              </section>
+              <section>
+                <strong>3. Colleges offering {activeCourse?.title || "this course"}</strong>
+                <div className="public-course-colleges">
+                  {(activeCourse?.colleges ?? []).map((college: any) => (
+                    <article key={college.id}>
+                      <div>
+                        <h2>{college.name}</h2>
+                        <p>{college.location || "Location pending"} · {college.accreditation || "Accreditation pending"}</p>
+                      </div>
+                      <div className="public-course-college-fee">
+                        <span>Annual fee</span>
+                        <b>{college.fee || "Fee pending"}</b>
+                      </div>
+                      <button type="button" onClick={() => {
+                        const match = colleges.find((item) => item.id === college.id);
+                        if (match) {
+                          setSelectedCollegeId(match.id);
+                          setScreen("details");
+                        }
+                      }}>View college</button>
+                    </article>
+                  ))}
+                  {(!activeCourse || (activeCourse.colleges ?? []).length === 0) && (
+                    <p className="public-courses-empty">No published colleges are linked to this course yet.</p>
+                  )}
+                </div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
     );
   }
 
@@ -2347,8 +2523,8 @@ export function DiscoveryExperience() {
               <button type="button" onClick={goHome}>
                 <ChevronRight size={16} aria-hidden="true" /> Home
               </button>
-              <button type="button" onClick={() => requestHomeAction("matches")}>
-                <ChevronRight size={16} aria-hidden="true" /> Find your matches
+              <button type="button" onClick={() => setScreen("courses")}>
+                <ChevronRight size={16} aria-hidden="true" /> Explore courses
               </button>
               <button type="button" onClick={() => openDirectory(false)}>
                 <ChevronRight size={16} aria-hidden="true" /> Explore colleges
@@ -2896,8 +3072,8 @@ export function DiscoveryExperience() {
                 <button type="button" onClick={goHome}>
                   Home
                 </button>
-                <button type="button" onClick={() => startQuiz(false)}>
-                  Find your matches
+                <button type="button" onClick={() => setScreen("courses")}>
+                  Explore courses
                 </button>
                 <button
                   type="button"
@@ -3224,9 +3400,7 @@ export function DiscoveryExperience() {
             <div className="directory-discipline-pills" aria-label="Filter colleges by study area">
               {[
                 "All study areas",
-                "Engineering & Technology",
-                "Medical & Health Sciences",
-                "Arts & Humanities",
+                ...directoryCategories.map((category) => category.name),
               ].map((discipline) => (
                 <button
                   type="button"
@@ -3235,13 +3409,7 @@ export function DiscoveryExperience() {
                   aria-pressed={directoryDiscipline === discipline}
                   onClick={() => setDirectoryDiscipline(discipline)}
                 >
-                  {discipline === "All study areas"
-                    ? "All study areas"
-                    : discipline === "Engineering & Technology"
-                      ? "Engineering & Technology"
-                      : discipline === "Medical & Health Sciences"
-                        ? "Medical & Health Sciences"
-                        : "Arts & Humanities"}
+                  {discipline}
                 </button>
               ))}
             </div>
@@ -3252,9 +3420,9 @@ export function DiscoveryExperience() {
                 onChange={(event) => setSelectedStudyCity((event.target.value || null) as SupportedCity | null)}
               >
                 <option value="">All regions</option>
-                <option value="Andhra Pradesh">Andhra Pradesh</option>
-                <option value="Bengaluru (Karnataka)">Bengaluru (Karnataka)</option>
-                <option value="Chennai (Tamil Nadu)">Chennai (Tamil Nadu)</option>
+                {directoryCities.map((city) => (
+                  <option value={city.name} key={city.id}>{city.name}</option>
+                ))}
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </label>
@@ -3386,13 +3554,13 @@ export function DiscoveryExperience() {
             </button>
           )}
 
-          <button type="button" className="directory-quiz" onClick={() => startQuiz(false)}>
+          <button type="button" className="directory-quiz" onClick={() => setScreen("courses")}>
             <span className="directory-quiz-copy">
               <Sparkles size={17} />
-              <span>Prefer personalized recommendations based on your goals?</span>
+              <span>Browse published courses and the colleges that offer them.</span>
             </span>
             <span className="directory-quiz-cta">
-              Start your discovery <ArrowRight size={14} />
+              Explore courses <ArrowRight size={14} />
             </span>
           </button>
 
