@@ -10,9 +10,7 @@ import {
   Menu,
   PanelRightOpen,
   RefreshCw,
-  Route as RouteIcon,
   Search,
-  SlidersHorizontal,
   UsersRound,
   X,
 } from "lucide-react";
@@ -122,7 +120,6 @@ function AdminDashboard() {
 create table if not exists cities (id uuid primary key default gen_random_uuid(), name text, state text);
 create table if not exists colleges (id uuid primary key default gen_random_uuid(), name text, city text, discipline text);
 create table if not exists courses (id uuid primary key default gen_random_uuid(), title text, category text, college text);
-create table if not exists matching_rules (id int primary key, study_weight int, location_weight int, budget_weight int);
 create table if not exists site_content (id int primary key, key text, value text);
 create table if not exists student_profiles (id uuid primary key default gen_random_uuid(), name text, email text, city text);
 create table if not exists counsellors (id uuid primary key default gen_random_uuid(), name text, specialty text, region text);
@@ -210,7 +207,6 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
       items: [
         { label: "Colleges & Cities", icon: Building2 },
         { label: "Courses & Categories", icon: GraduationCap },
-        { label: "Find Matches & Rules", icon: SlidersHorizontal },
         { label: "Website Content", icon: LibraryBig },
       ],
     },
@@ -348,13 +344,12 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
         </div>
 
         <section className="admin-dashboard-mobile-pills" aria-label="Dashboard sections">
-          {["Overview", "Colleges", "Courses", "Matcher", "People", "CMS", "Backend"].map((item) => (
+          {["Overview", "Colleges", "Courses", "People", "CMS", "Backend"].map((item) => (
             <button
               type="button"
               key={item}
               className={
                 activeSection === item ||
-                (activeSection === "Find Matches & Rules" && item === "Matcher") ||
                 (activeSection === "Students & Counsellors" && item === "People") ||
                 (activeSection === "Website Content" && item === "CMS") ||
                 (activeSection === "Supabase Backend" && item === "Backend") ||
@@ -363,9 +358,7 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
                   : ""
               }
               onClick={() => setActiveSection(
-                item === "Matcher"
-                  ? "Find Matches & Rules"
-                  : item === "People"
+                item === "People"
                     ? "Students & Counsellors"
                     : item === "CMS"
                       ? "Website Content"
@@ -394,7 +387,6 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
                 {[
                   { title: "Colleges & Cities", copy: "Controls college discovery & regions", icon: Building2 },
                   { title: "Courses & Categories", copy: "Controls academic offerings & fees", icon: GraduationCap },
-                  { title: "Find Matches & Rules", copy: "Controls quiz steps & scoring weights", icon: RouteIcon },
                   { title: "Website Content", copy: "Controls hero, ticker & footer copy", icon: Search },
                 ].map((module) => (
                   <button type="button" key={module.title} onClick={() => setActiveSection(
@@ -414,52 +406,6 @@ create table if not exists enquiries (id uuid primary key default gen_random_uui
 
         {activeSection === "Courses" && (
           <CoursesCategoriesAdmin />
-        )}
-
-        {activeSection === "Find Matches & Rules" && (
-          <section className="admin-module-page admin-matcher-page">
-            <div className="admin-module-heading">
-              <p>RECOMMENDATION ENGINE</p>
-              <h1>Find Matches &amp; Rules</h1>
-              <span>Control compatibility scoring weights and edit questionnaire steps shown to students.</span>
-            </div>
-            <div className="admin-matcher-layout">
-              <div className="admin-matcher-left">
-                <form className="admin-module-card admin-matcher-add" onSubmit={(event) => {
-                  event.preventDefault();
-                  if (!questionPrompt.trim()) return;
-                  setSteps((rows) => [...rows, { title: questionPrompt.trim(), options: questionOptions.split(",").map((option) => option.trim()).filter(Boolean) }]);
-                  setQuestionPrompt("");
-                  setQuestionOptions("");
-                }}>
-                  <h2>Add Questionnaire Step</h2>
-                  <label>Question Prompt<input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value)} placeholder="eg. Do you need hostel accommodation?" /></label>
-                  <label>Options (comma-separated)<input value={questionOptions} onChange={(event) => setQuestionOptions(event.target.value)} placeholder="On-campus hostel, Day scholar, Flexible" /></label>
-                  <button type="submit">Add Step</button>
-                </form>
-                <div className="admin-module-card admin-matcher-steps">
-                  <h2>Active Questionnaire Steps</h2>
-                  {steps.map((step, index) => (
-                    <article key={`${step.title}-${index}`}>
-                      <div className="admin-matcher-step-top"><span>STEP {index + 1}</span><button type="button" onClick={() => setSteps((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}>Remove</button></div>
-                      <h3>{step.title}</h3>
-                      <div>{step.options.map((option) => <span key={option}>{option}</span>)}</div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-              <div className="admin-module-card admin-matcher-weights">
-                <div className="admin-matcher-weights-heading"><h2>Scoring Weights</h2><b>{weights.study + weights.location + weights.budget}%</b></div>
-                <div className="admin-matcher-weight-grid">
-                  <label>Study (%)<input type="number" value={weights.study} onChange={(event) => setWeights({ ...weights, study: Number(event.target.value) })} /></label>
-                  <label>Location (%)<input type="number" value={weights.location} onChange={(event) => setWeights({ ...weights, location: Number(event.target.value) })} /></label>
-                  <label>Budget (%)<input type="number" value={weights.budget} onChange={(event) => setWeights({ ...weights, budget: Number(event.target.value) })} /></label>
-                </div>
-                <label className="admin-matcher-recommendations">Initial recommendations shown<input type="number" value={recommendations} onChange={(event) => setRecommendations(Number(event.target.value))} /></label>
-                <button type="button" onClick={() => setSyncState("Matching rules saved")}>Save Matching Rules</button>
-              </div>
-            </div>
-          </section>
         )}
 
         {activeSection === "Student Enquiries" && (

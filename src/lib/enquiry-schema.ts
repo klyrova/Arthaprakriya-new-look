@@ -31,7 +31,6 @@ export const enquirySchema = z.object({
   interest: optionalText(100),
   message: optionalText(1000),
   college: optionalText(150),
-  quizAnswers: z.record(z.string().max(120), z.string().max(300)).optional(),
   // Hidden field a person leaves empty; bots tend to fill it.
   trap: z.string().max(200).optional(),
 });

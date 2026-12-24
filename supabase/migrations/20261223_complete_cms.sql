@@ -121,31 +121,7 @@ create table if not exists public.advisor_enquiries (
   city text,
   counsellor_id uuid references public.counsellors(id),
   status text not null default 'New',
-  quiz_answers jsonb,
   created_at timestamptz not null default now()
-);
-
-create table if not exists public.matching_steps (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  sort_order int not null default 0,
-  is_active boolean not null default true
-);
-
-create table if not exists public.matching_options (
-  id uuid primary key default gen_random_uuid(),
-  step_id uuid not null references public.matching_steps(id) on delete cascade,
-  label text not null,
-  sort_order int not null default 0
-);
-
-create table if not exists public.matching_rules (
-  id int primary key default 1 check (id = 1),
-  study_weight int not null default 45,
-  location_weight int not null default 30,
-  budget_weight int not null default 25,
-  recommendations_count int not null default 4,
-  check (study_weight + location_weight + budget_weight = 100)
 );
 
 create table if not exists public.site_content (
@@ -185,7 +161,6 @@ create index if not exists colleges_city_idx on public.colleges(city_id);
 create index if not exists colleges_category_idx on public.colleges(category_id);
 create index if not exists courses_category_idx on public.courses(category_id);
 create index if not exists enquiries_created_idx on public.advisor_enquiries(created_at desc);
-create index if not exists matching_options_step_idx on public.matching_options(step_id);
 
 alter table public.admin_profiles enable row level security;
 alter table public.states enable row level security;
@@ -198,9 +173,6 @@ alter table public.college_courses enable row level security;
 alter table public.counsellors enable row level security;
 alter table public.students enable row level security;
 alter table public.advisor_enquiries enable row level security;
-alter table public.matching_steps enable row level security;
-alter table public.matching_options enable row level security;
-alter table public.matching_rules enable row level security;
 alter table public.site_content enable row level security;
 alter table public.announcements enable row level security;
 alter table public.testimonials enable row level security;
@@ -215,9 +187,6 @@ create policy "public read college images" on public.college_images for select u
 create policy "public read published courses" on public.courses for select using (is_published);
 create policy "public read college courses" on public.college_courses for select using (true);
 create policy "public read published counsellors" on public.counsellors for select using (is_published);
-create policy "public read matching steps" on public.matching_steps for select using (is_active);
-create policy "public read matching options" on public.matching_options for select using (exists (select 1 from public.matching_steps s where s.id = step_id and s.is_active));
-create policy "public read matching rules" on public.matching_rules for select using (true);
 create policy "public read site content" on public.site_content for select using (true);
 create policy "public read announcements" on public.announcements for select using (is_active);
 create policy "public read testimonials" on public.testimonials for select using (is_published);
@@ -232,9 +201,6 @@ create policy "admin manage college images" on public.college_images for all to 
 create policy "admin manage courses" on public.courses for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin manage college courses" on public.college_courses for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin manage counsellors" on public.counsellors for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "admin manage matching steps" on public.matching_steps for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "admin manage matching options" on public.matching_options for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "admin manage matching rules" on public.matching_rules for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin manage site content" on public.site_content for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin manage announcements" on public.announcements for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin manage testimonials" on public.testimonials for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -245,8 +211,6 @@ create policy "admin manage students" on public.students for all to authenticate
 create policy "public submit enquiries" on public.advisor_enquiries for insert to anon, authenticated with check (true);
 create policy "admin manage enquiries" on public.advisor_enquiries for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin read own profile" on public.admin_profiles for select to authenticated using (id = auth.uid());
-
-insert into public.matching_rules (id) values (1) on conflict (id) do nothing;
 
 insert into storage.buckets (id, name, public) values
   ('college-images','college-images',true),

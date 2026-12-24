@@ -18,7 +18,6 @@ export type Database = {
           message: string | null;
           name: string;
           phone: string;
-          quiz_answers: Json | null;
         };
         ComputedFields: never;
         Insert: {
@@ -30,7 +29,6 @@ export type Database = {
           message?: string | null;
           name: string;
           phone: string;
-          quiz_answers?: Json | null;
         };
         Update: {
           college?: string | null;
@@ -41,7 +39,6 @@ export type Database = {
           message?: string | null;
           name?: string;
           phone?: string;
-          quiz_answers?: Json | null;
         };
         Relationships: [];
       };

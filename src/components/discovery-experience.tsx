@@ -1083,7 +1083,6 @@ export function DiscoveryExperience() {
   const talkToAdvisor = (college?: string, city?: string) => {
     setMobileMenuOpen(false);
     openAdvisorForm({
-      quizAnswers: answerSummary(),
       ...(college ? { college, city, onSubmitted: () => setEnquired(true) } : {}),
     });
   };
@@ -1091,7 +1090,7 @@ export function DiscoveryExperience() {
   const openCounsellingPage = () => {
     setMobileMenuOpen(false);
     setProfileMenuOpen(false);
-    openAdvisorForm({ quizAnswers: answerSummary(), presentation: "page" });
+    openAdvisorForm({ presentation: "page" });
     setScreen("counselling");
   };
 
@@ -1154,21 +1153,6 @@ export function DiscoveryExperience() {
     }
   };
 
-  const startQuiz = (fromBeginning = false) => {
-    if (fromBeginning) {
-      setStep(0);
-    } else {
-      const firstUnanswered = questions.findIndex((_, index) => {
-        const value = answers[index];
-        return !value || (Array.isArray(value) && value.length === 0);
-      });
-      setStep(firstUnanswered === -1 ? 0 : firstUnanswered);
-    }
-    if (!requireAuthentication("quiz")) return;
-    setMobileMenuOpen(false);
-    setScreen("quiz");
-  };
-
   const openDirectory = (onlySaved = false, preserveFilters = false) => {
     setMobileMenuOpen(false);
     if (!onlySaved && !preserveFilters) {
@@ -1189,14 +1173,14 @@ export function DiscoveryExperience() {
       setHomeGuidance(action);
       return;
     }
-    if (action === "matches") startQuiz(false);
+    if (action === "matches") setScreen("courses");
     else openDirectory(false);
   };
 
   const continueHomeAction = () => {
     const action = homeGuidance;
     setHomeGuidance(null);
-    if (action === "matches") startQuiz(false);
+    if (action === "matches") setScreen("courses");
     if (action === "colleges") openDirectory(false, true);
   };
 
@@ -2669,7 +2653,7 @@ export function DiscoveryExperience() {
               <button
                 type="button"
                 className="button-secondary results-edit-button"
-                onClick={() => startQuiz(true)}
+                onClick={() => setScreen("courses")}
               >
                 <SlidersHorizontal size={15} aria-hidden="true" />
                 Edit answers
@@ -2835,7 +2819,7 @@ export function DiscoveryExperience() {
               <button type="button" onClick={goHome}>
                 <ChevronRight size={16} aria-hidden="true" /> Home
               </button>
-              <button type="button" onClick={() => startQuiz(true)}>
+              <button type="button" onClick={() => setScreen("courses")}>
                 <ChevronRight size={16} aria-hidden="true" /> Find your matches
               </button>
               <button type="button" onClick={browseDirectoryFromResults}>
@@ -3299,7 +3283,7 @@ export function DiscoveryExperience() {
                         className="course-category-toggle"
                         onClick={() => {
                           setCourseDrawerOpen(false);
-                          startQuiz();
+                          setScreen("courses");
                         }}
                       >
                         <span>College Predictor</span>

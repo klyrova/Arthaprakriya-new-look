@@ -83,11 +83,6 @@ describe("advisor counselling page", () => {
       name: "Asha Rao",
       phone: "9876543210",
       interest: "Engineering & Technology",
-      quizAnswers: {
-        "Preferred region": "Bengaluru (Karnataka) — Vidya",
-        "Annual tuition budget": "₹1–3 lakh",
-        "Preferred callback slot": "Afternoon (1 PM – 4 PM)",
-      },
     });
     expect(await screen.findByText("Your request is on its way.")).toBeInTheDocument();
   });

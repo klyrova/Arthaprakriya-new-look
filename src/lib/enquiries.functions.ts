@@ -10,7 +10,6 @@ type MockEnquiry = {
   interest: string | null;
   message: string | null;
   college: string | null;
-  quiz_answers: Record<string, string> | null;
   created_at: string;
 };
 
@@ -30,7 +29,6 @@ export const submitAdvisorEnquiry = createServerFn({ method: "POST" })
       interest: data.interest ?? null,
       message: data.message ?? null,
       college: data.college ?? null,
-      quiz_answers: data.quizAnswers ?? null,
     };
 
     if (process.env["SUPABASE_URL"] && process.env["SUPABASE_SERVICE_ROLE_KEY"]) {

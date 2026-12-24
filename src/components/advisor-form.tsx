@@ -21,7 +21,6 @@ type AdvisorPresentation = "dialog" | "page";
 type OpenOptions = {
   college?: string;
   city?: string;
-  quizAnswers?: Record<string, string>;
   onSubmitted?: () => void;
   presentation?: AdvisorPresentation;
 };
@@ -95,9 +94,9 @@ export function AdvisorFormProvider({ children }: { children: ReactNode }) {
     setErrors({});
     setValues({
       ...emptyValues,
-      interest: next.quizAnswers?.["Study area"] ?? "",
+      interest: "",
       region: "",
-      budget: next.quizAnswers?.["Annual tuition budget"] ?? "",
+      budget: "",
       callbackSlot: next.presentation === "page" ? "Morning (10 AM – 1 PM)" : "",
       message: next.college
         ? `I need More Information about ${next.college}${next.city ? `, ${next.city}` : ""}`
@@ -128,17 +127,9 @@ export function AdvisorFormProvider({ children }: { children: ReactNode }) {
     }
 
     const { region, budget, callbackSlot, ...enquiryValues } = values;
-    const pageAnswers = {
-      ...(region ? { "Preferred region": region } : {}),
-      ...(budget ? { "Annual tuition budget": budget } : {}),
-      ...(callbackSlot ? { "Preferred callback slot": callbackSlot } : {}),
-    };
     const input = {
       ...enquiryValues,
       ...(options.college ? { college: options.college } : {}),
-      ...(Object.keys({ ...options.quizAnswers, ...pageAnswers }).length
-        ? { quizAnswers: { ...options.quizAnswers, ...pageAnswers } }
-        : {}),
     };
     const parsed = enquirySchema.safeParse(input);
     if (!parsed.success) {
